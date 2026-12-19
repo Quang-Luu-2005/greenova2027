@@ -1,13 +1,13 @@
 # Danh mục dữ liệu
 
-| Bộ dữ liệu | Phạm vi trong BSR05 |
-| --- | --- |
-| [ViMD](vimd/) | Đã dùng một phần tập train để thử nghiệm |
-| [VietSpeech](vietspeech/) | Cần rà soát quyền truy cập và dữ liệu |
-| [BUD500](bud500/) | Cần rà soát quyền truy cập và dữ liệu |
-| [GigaSpeech2](gigaspeech2/) | Dự kiến dùng phần tiếng Việt đã căn nhãn |
+| Bộ dữ liệu | Nguồn tải | Phạm vi trong BSR05 |
+| --- | --- | --- |
+| [ViMD](vimd/) | [Hugging Face](https://huggingface.co/datasets/nguyendv02/ViMD_Dataset) | Đã dùng một phần tập train để thử nghiệm |
+| [VietSpeech](vietspeech/) | [Hugging Face](https://huggingface.co/datasets/NhutP/VietSpeech) | Cần rà soát quyền truy cập và dữ liệu |
+| [BUD500](bud500/) | [Hugging Face](https://huggingface.co/datasets/linhtran92/viet_bud500) | Cần rà soát quyền truy cập và dữ liệu |
+| [GigaSpeech2](gigaspeech2/) | [Hugging Face](https://huggingface.co/datasets/speechcolab/gigaspeech2) | Dự kiến dùng phần tiếng Việt đã căn nhãn |
 
-Mỗi thư mục mô tả nguồn và phiên bản theo cấu hình BSR05. Dữ liệu thực được lưu riêng.
+Với bộ dữ liệu lớn, chỉ lưu liên kết và mô tả trên GitHub. Chọn tên bộ để xem phiên bản dùng trong BSR05 hoặc chọn nguồn tải để mở trang dữ liệu. Một số nguồn yêu cầu đăng nhập và chấp nhận điều kiện truy cập.
 
 | Thư mục con | Nội dung lưu tại máy |
 | --- | --- |
