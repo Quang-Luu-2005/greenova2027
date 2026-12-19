@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Greenova 2027 · BSR05</title>
+<style>
+:root{--ink:#14352e;--muted:#526d65;--line:#dce6e0;--g:#097450;--white:#fff;--bg:#f5f7f4}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--g);text-underline-offset:3px}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid #45adce;outline-offset:3px}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.27;letter-spacing:-.035em}h1{font-size:36px}h2{font-size:21px}h3{font-size:17px}b,strong{font-weight:650}
+svg.ic{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(1180px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.top,.flex,.head,.btn,.link,.logo,nav,.row,.label,footer{display:flex;align-items:center;gap:10px}
+.top,.head,footer{justify-content:space-between}
+.top{min-height:76px}.logo{font-weight:760;letter-spacing:-1px;font-size:23px}.logo svg{width:37px}.logo small,.tag{border-radius:7px;font-size:12px;letter-spacing:0;background:#e2f4e9;color:#096442;padding:4px 8px;font-weight:650;display:inline-block;line-height:1.4}
+nav{align-self:stretch;gap:32px}nav button{font-size:15px;color:var(--muted);font-weight:600;position:relative;align-self:stretch;white-space:nowrap}nav button:hover,nav button[aria-current]{color:var(--g)}
+nav button[aria-current]:after{content:"";position:absolute;bottom:-1px;height:3px;background:var(--g);left:0;right:0;border-radius:3px}
+.btn,.link{justify-content:center;gap:8px;font-size:14px;font-weight:620;text-decoration:none;line-height:1.4}
+.btn{border-radius:10px;background:white;border:1px solid #ccdbd3;min-height:41px;padding:9px 15px}.btn:hover{background:#effaf2;border-color:#77a692}.btn.go{color:white;background:var(--g);border-color:var(--g)}.btn.go:hover{background:#08573e}
+.btn .ic,.link .ic{width:17px;height:17px}.link{color:var(--g);text-align:left}.link:hover{text-decoration:underline}
+main{padding-top:28px;min-height:70vh}
+.hero{isolation:isolate;position:relative;overflow:hidden;background:radial-gradient(ellipse 53% 115% at 86% 67%,#146657,#0b4037 58%,transparent 100%),#0c342d;border-radius:22px;padding:34px 40px 36px;color:white}
+.eyebrow{font-size:12px;text-transform:uppercase;font-weight:710;color:var(--g);letter-spacing:1.6px}
+.hero .eyebrow{color:#afefcf;display:flex;align-items:center;gap:11px}
+.hero .eyebrow:before{content:"";background:#b8fb91;box-shadow:0 0 0 4px #c6ff9d21;width:7px;height:7px;border-radius:50%}
+.hero h1{text-wrap:balance;margin:11px 0;font-size:clamp(30px,3.25vw,44px)}
+.hero p{color:#dbebe5;max-width:56%;font-size:16px;line-height:1.6}
+.hero .flex{margin-top:23px;gap:12px}.hero .btn{background:#bdffa3;color:#123e30;border-color:transparent}.hero .btn:hover{background:#d4ffc5}
+.hero .ghost{background:transparent;color:white;border-color:#ffffff52}.hero .ghost:hover{background:#ffffff13}
+.wave{position:absolute;right:0;top:0;height:100%;width:46%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 20%)}
+.stats,.grid,.products,.formgrid{display:grid;gap:18px}
+.stats{grid-template-columns:repeat(4,1fr);margin:19px 0}
+.card,.stat,.product{border:1px solid var(--line);border-radius:17px;background:white;padding:23px;min-width:0;box-shadow:0 2px 4px #16332404}
+.stat{padding:18px 21px}
+.label{font-weight:590;color:var(--muted);font-size:14px}
+.box{display:grid;place-items:center;border-radius:10px;width:35px;height:35px;flex:none;color:var(--g);background:#e4f5e9}
+.label .box{height:30px;width:30px}
+.blue{color:#336bac;background:#eaf3ff}.purple{color:#7955ad;background:#f2edff}.amber{color:#955410;background:#fff2dc}
+.value{font-size:33px;letter-spacing:-1.2px;line-height:1.25;font-weight:710;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+.value small{font-size:16px;color:var(--muted);font-weight:520;letter-spacing:0}
+.note,.sub,footer{color:var(--muted);font-size:13px;line-height:1.55}.sub{font-size:14px}
+progress{display:block;width:100%;height:6px;border:none;border-radius:8px;overflow:hidden;accent-color:#239263;margin:12px 0 6px;background:#e6eee8}
+progress::-webkit-progress-bar{background:#e6eee8}progress::-webkit-progress-value{background:#239263;border-radius:6px}
+.grid{grid-template-columns:1.12fr 1fr;gap:20px;align-items:start}.head,.flex,footer{flex-wrap:wrap}.head{margin-bottom:16px}.head .link{font-size:13px}
+.row{align-items:flex-start;gap:13px;border-top:1px solid #e5ece7;padding:15px 0}.row:last-child{padding-bottom:0}
+.row b{display:block;margin:0 0 4px}.row h3{margin:2px 0 5px}.row .sub{font-size:13.5px}
+.task{cursor:pointer}.task input{width:19px;height:19px;margin:3px 0 0;accent-color:var(--g);flex:none}.task:has(:checked) b{color:var(--muted)}
+.space{margin-top:20px}.grow{flex:1;min-width:0}
+.title{margin:6px 0 21px}.title h1{margin:6px 0}.title p{max-width:790px;color:var(--muted)}
+.callout{background:#e5f4ea;border:1px solid #cde4d4;padding:18px 20px;display:flex;gap:12px;border-radius:14px;align-items:flex-start;margin:18px 0;flex-wrap:wrap}.callout .ic{margin-top:3px;color:var(--g)}.callout .sub{margin-top:4px;color:#35574c}
+.filters{display:flex;gap:5px;flex-wrap:wrap;margin:15px 0}.filters button{font-size:14px;font-weight:600;color:var(--muted);padding:7px 13px;border-radius:9px}.filters button:hover{background:#e5efe8}.filters button[aria-pressed=true]{background:#123c32;color:white}
+.table{overflow:auto;padding:0}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:14px 12px;border-bottom:1px solid #e6ede6}
+th{font-size:13px;color:#425d54;background:#eef4ef;white-space:nowrap}
+th:first-child,td:first-child{padding-left:20px}td a{text-decoration:none;font-weight:650}td a:hover{text-decoration:underline}
+td .note{display:block;font-size:12px;margin-top:4px}td .tag{margin-top:6px}
+td.method{max-width:315px;min-width:200px}.selected{background:#f1fbf4}td.num{text-align:center}
+tr:last-child td{border-bottom:0}.mini{font-size:12px;border-radius:8px;min-height:34px;padding:6px 10px}.plain{background:#eef2ef;color:#4f665d}
+details{margin-top:16px;border:1px solid var(--line);background:white;border-radius:13px;padding:16px 20px}
+summary{font-weight:650;cursor:pointer}ol,ul{padding-left:21px;margin-bottom:0}li{margin-top:6px}
+.products{grid-template-columns:repeat(3,1fr)}.product{display:flex;flex-direction:column;gap:14px}.product.active{border:2px solid var(--g);padding:22px;background:#fcfffc}
+.product .head{margin:0}.product .btn{margin-top:auto}.product p{font-size:14px;color:var(--muted)}.product b{color:var(--ink);display:block;margin-bottom:3px}
+.example{background:#f3f7f4;border-radius:12px;padding:14px 16px;font-size:17px;margin:14px 0}mark{border-radius:4px;color:#81460e;background:#ffdfa9;padding:1px 3px}mark.ok{background:#c8efdc;color:#095337}
+footer{margin:26px 0;border-top:1px solid var(--line);padding:18px 0}footer a{color:#3f6559;text-decoration:none}footer a:hover{text-decoration:underline}
+dialog{padding:25px;color:var(--ink);border-radius:19px;border:none;width:min(670px,94vw);max-height:90vh;box-shadow:0 12px 50px #193a3329}#editForm>.flex.space{position:sticky;bottom:-25px;background:white;padding:12px 0 15px;border-top:1px solid var(--line);margin-bottom:-14px}dialog::backdrop{background:#0b201abc;backdrop-filter:blur(3px)}
+.formgrid{grid-template-columns:1fr 1fr;gap:12px;margin:17px 0}
+.field{font-size:13px;font-weight:620;display:block;min-width:0}
+.field input,.field textarea,.field select{font-size:15px;font-weight:400;display:block;width:100%;padding:9px;border:1px solid #bed2c9;border-radius:9px;background:white;margin-top:4px;min-width:0}
+.wide{grid-column:1/-1}.long{overflow-wrap:anywhere}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#103c32;color:white;padding:11px 18px;border-radius:10px;max-width:94vw;width:max-content}#toast:empty{display:none}
+@media(max-width:990px){.top{flex-wrap:wrap;padding-top:13px;gap:0}nav{order:3;width:100%;height:54px;justify-content:center}.hero{padding:29px}.hero p{max-width:67%}.wave{width:36%}.grid,.stats,.products{gap:12px}.card,.product{padding:18px}.table{padding:0}.product.active{padding:17px}.stat{padding:14px}.label{font-size:13px;gap:6px}}
+@media(max-width:760px){.grid,.products{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr;margin:14px 0}main{padding-top:16px}.wave{width:78%;opacity:.16}.hero{padding:23px}.hero p{max-width:none;font-size:15px}.hero .btn,.top .btn{padding:8px 10px;font-size:13px}.hero .flex{gap:8px;margin-top:17px}.hero h1,.title h1{font-size:29px}.label{flex-wrap:wrap;font-size:12px}.label .box{width:24px;height:24px}.label .ic{width:16px}.value{font-size:27px}.value small{font-size:14px}.logo{font-size:20px}.logo svg{width:32px}.top .btn{min-height:36px}.logo small{display:none}nav{gap:8px;justify-content:space-between;overflow:auto}nav button{font-size:13px}.space{margin-top:14px}.row{gap:10px}h2{font-size:19px}.head{gap:7px}.note{font-size:12px}.callout .grow{min-width:76%}
+table,tbody,td{display:block}thead{display:none}tr{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:16px;border-bottom:1px solid var(--line)}td,td:first-child{padding:0;border:none;min-width:0}td.model,td.method,td.command{grid-column:1/-1;min-width:0;max-width:none}td.num{text-align:left;border-radius:7px;background:#edf3ef;padding:6px 9px}td.num:before{content:attr(data-label);font-size:12px;display:block;color:var(--muted)}td .btn{width:100%}dialog{padding:18px}#editForm>.flex.space{bottom:-18px}}
+@media(max-width:420px){nav button{font-size:12px}.hero .btn{font-size:12px}.hero .eyebrow{letter-spacing:1px;font-size:11px}.stat{padding:12px}.stat .label{gap:4px}.hero{padding:20px}.note{font-size:12px}}
+@media print{header,footer,.btn,.link,.filters,.wave,dialog,#toast{display:none!important}.hero,body,.product.active{color:black;background:white}.hero p,.hero .eyebrow{color:black}.hero{padding:0}.wrap{width:100%}.card,.stat,.row,tr,.product{break-inside:avoid}.card,.stat,td,th{padding:6px}td,th{font-size:11px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+<button class="logo" data-go="overview" aria-label="Greenova 2027, tổng quan"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#0c734d"/><path d="M8 21v-2m6 9V13m6 19V8m6 18V14m6 7v-4" stroke="#c6ffa3" stroke-width="3.2" stroke-linecap="round"/></svg>Greenova<small>2027</small></button>
+<nav aria-label="Chuyên mục"><button data-go="overview">Tổng quan</button><button data-go="work">Công việc</button><button data-go="models">Mô hình</button><button data-go="product">Sản phẩm</button></nav>
+<button class="btn" id="export">Xuất báo cáo</button></div></header>
+<main class="wrap" id="main"><noscript>Bật JavaScript để sử dụng bảng theo dõi BSR05.</noscript></main>
+<div class="wrap"><footer><span id="storage"></span><div class="flex"><a href="docs/bsr05/main.pdf" target="_blank" rel="noopener">Thuyết minh PDF</a> · <a href="https://github.com/Quang-Luu-2005/greenova2027/blob/main/docs/bsr05/rang-buoc-bang-b.md" target="_blank" rel="noopener">Ràng buộc Bảng B ↗</a> · <a href="https://greenova.tdtu.vn/bai-toan/bsr05" target="_blank" rel="noopener">Đề bài BSR05 ↗</a></div></footer></div>
+<dialog id="editor" aria-labelledby="edit-title"><form id="editForm"></form></dialog><div role="status" id="toast"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const paths={
+download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',arrow:'M4 12h16m-6-6 6 6-6 6',
+doc:'M5 3h10l4 4v14H5z M14 3v5h5 M9 12h6m-6 4h6',box:'M9 4H4v16h16V4h-5M9 3h6v4H9zM8 13l3 3 5-5',
+audio:'M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4',users:'M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1M17 5q5 3 0 6m2 4q3 1 3 5',
+cpu:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+stack:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+target:'M21 12a9 9 0 1 1-9-9m5 9a5 5 0 1 1-5-5m0 5 8-8m-2 2V2m0 4h4',
+clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v6l4 2',edit:'M4 16L16 4l4 4L8 20H4zM14 6l4 4',close:'M6 6l12 12M6 18 18 6',info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v6M12 7v.7'};
+const ic=n=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[n]+'"/></svg>';
+$('export').insertAdjacentHTML('afterbegin',ic('download'));
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const source=(url,t)=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+t+' ↗</a>';
+const go=(v,t,c='link')=>'<button class="'+c+'" data-go="'+v+'">'+t+ic('arrow')+'</button>';
+const tag=(s,c='')=>'<span class="tag '+c+'">'+s+'</span>';
+const box=(s,c='')=>'<span class="box '+c+'">'+ic(s)+'</span>';
+const head=(t,end='')=>'<div class="head"><h2>'+t+'</h2>'+end+'</div>';
+const title=(t,s)=>'<div class="title"><div class="eyebrow">BSR05 / Bảng B</div><h1>'+t+'</h1><p>'+s+'</p></div>';
+const call=(t,s)=>'<div class="callout">'+ic('info')+'<div class="grow"><b>'+t+'</b><p class="sub">'+s+'</p></div></div>';
+
+const groups=['Nền tảng kỹ thuật','Dữ liệu kiểm thử','So sánh mô hình','Sản phẩm và hồ sơ'];
+const tasks=[
+ [0,'Xây quy trình nhận dạng cục bộ','Đọc WAV, ghép đoạn và xuất TXT/JSON kèm mốc thời gian.'],
+ [0,'Kiểm tra mẫu ViMD thật','127/146 đoạn sau lọc. Tách theo người nói thành 97 đoạn train, 17 dev và 13 test nội bộ.'],
+ [0,'Kiểm tra huấn luyện trên Tesla T4','Kaggle v2 chạy 12 bước trên tín hiệu tổng hợp với một trong hai T4 được cấp.'],
+ [0,'Thử khôi phục Zipformer v3','Máy cục bộ nạp lại trạng thái và tiếp tục tới bước 3.'],
+ [3,'Soạn thuyết minh Bảng B','Bản dự thảo 16 trang A4, 8 phần và 3 phụ lục.'],
+ [1,'Bổ sung giọng Quảng Ngãi','Mục tiêu của nhóm là ít nhất 4 người cho tập kiểm thử. Xác nhận sự đồng ý và quyền sử dụng.'],
+ [1,'Thu 12 cuộc họp mô phỏng','Mỗi buổi 20 phút, đủ ba miền. Đánh dấu tiếng vang, micro xa, chồng giọng và đính chính.'],
+ [1,'Khóa tập so sánh','Tách người và buổi họp. Dự kiến 120 phút train, 40 phút dev, 80 phút test. Soát chéo lời tham chiếu.'],
+ [2,'Đối chiếu kết quả Kaggle v3','Đã xác nhận Kaggle nhận job. Chưa đưa kết quả từ phiên đó vào báo cáo. Kiểm tra đầu ra trước khi dùng.'],
+ [2,'Đo hai mô hình 244M trên cùng tập dev','Chạy PhoWhisper-small và Whisper small trên cùng máy, ghi phiên bản, cách giải mã và sai số.'],
+ [2,'Kiểm tra phương án chạy nhẹ','So sánh CTC và Zipformer. Đo thời gian, bộ nhớ đỉnh và lỗi phủ định. Rà giấy phép từng checkpoint.'],
+ [2,'Xác nhận trên tập test đã khóa','Chốt cấu hình bằng dev trước khi chấm test. Tách giọng Quảng Ngãi, báo số người và khoảng tin cậy khi đủ mẫu.'],
+ [3,'Dựng luồng demo hoàn chỉnh','Theo kịch bản sản phẩm đã chọn, dùng âm thanh có quyền chia sẻ. Kiểm tra đầu ra trên một máy khác.'],
+ [3,'Đo hiệu quả với người dùng','So sánh thời gian thao tác và lỗi còn sót khi có hoặc không có hỗ trợ.'],
+ [3,'Hoàn thiện tài liệu trình diễn','Poster A1, ảnh đội, video tối đa 3 phút và 500 MB hoặc ảnh dự án. Luyện phần trình bày Chung kết 7 phút.'],
+ [3,'Rà soát và nộp hồ sơ','Điền thành viên, xác nhận quyền sử dụng và ký Phần VIII. Hạn 23 giờ 59 ngày 01/03/2027.']
+];
+const models=[
+ ['PhoWhisper-small','244M','vinai/PhoWhisper-small','BSD-3-Clause','Mốc tiếng Việt đề xuất','Tinh chỉnh từ Whisper trên 844 giờ tiếng Việt đa giọng. Thử đầu tiên trên máy cục bộ.'],
+ ['Whisper small','244M','openai/whisper-small','Apache-2.0','Đối chứng đa ngôn ngữ','Cùng quy mô với PhoWhisper. Chọn ngôn ngữ vi và tác vụ transcribe.'],
+ ['Zipformer 30M RNN-T','≈30M','hynt/Zipformer-30M-RNNT-6000h','CC BY-NC-ND 4.0','Thử trên CPU','Bản ONNX tiếng Việt huấn luyện khoảng 6.000 giờ. Tách phép đo CPU và rà trùng dữ liệu.'],
+ ['wav2vec 2.0 Base VI','95M','nguyenvulebinh/wav2vec2-base-vietnamese-250h','CC BY-NC 4.0','Đối chứng CTC','Tinh chỉnh trên 250 giờ có nhãn. Dùng CTC greedy, tách lần chạy có mô hình ngôn ngữ.'],
+ ['Whisper large-v3-turbo','809M','openai/whisper-large-v3-turbo','MIT','Thử trên T4','OpenAI ước tính khoảng 6 GB VRAM cho bản tham chiếu. Không giả định chạy vừa RTX 3050 4 GiB.'],
+ ['Zipformer BSR05','26,36M','','Rà quyền dữ liệu và mã nguồn','Mô hình nhóm','Khởi tạo ngẫu nhiên, CTC và RNN-T. Đối chiếu E0–E3 khi đủ dữ liệu. Ba bước thử chưa đủ để so sánh.']
+];
+const products=[
+ ['audio','Trợ lý rà soát biên bản','Thư ký cần tra lại một phát biểu và xác nhận chi tiết trước khi xuất bản chép.','Nạp tệp → chép lời theo đoạn → nghe lại tại mốc → sửa và xác nhận → xuất TXT/JSON.','Đã có mốc theo đoạn và bộ chấm lỗi. Cần giao diện phát âm thanh, đánh dấu, sửa và lưu.','Phút hiệu đính mỗi giờ ghi âm, lỗi phủ định và số đo còn sót sau khi duyệt.'],
+ ['stack','Chép lời hàng loạt','Bộ phận lưu trữ cần xử lý nhiều tệp họp trên máy nội bộ.','Chọn thư mục → xếp hàng → theo dõi lỗi → tìm kiếm và xuất từng tệp.','Có xử lý từng tệp. Cần hàng đợi, cơ chế thử lại, tìm kiếm và quản lý quyền truy cập.','Số giờ âm thanh xử lý mỗi giờ, tỷ lệ tệp thành công và thời gian tra cứu.'],
+ ['clock','Phụ đề trực tiếp','Người dự họp muốn xem lời nói khi cuộc họp đang diễn ra.','Thu micro → nhận dạng theo luồng → hiển thị phụ đề → cập nhật khi người nói sửa ý.','Cần xử lý luồng, đồng bộ âm thanh và chồng giọng. Chưa có bằng chứng vận hành trực tiếp.','Độ trễ cuối câu, tỷ lệ chữ bị sửa lại và sai số khi nhiều người cùng nói.']
+];
+const fields=[['wer','WER chung','%'],['qn','WER Quảng Ngãi','%'],['north','WER Bắc','%'],['central','WER Trung','%'],['south','WER Nam','%'],['cer','CER','%'],['miss','Lỗi cụm từ','%'],['rtf','RTF','×'],['mem','VRAM đỉnh','MiB']];
+const key='greenova.bsr05.plan.v1';
+let state={done:[0,1,2,3,4],base:0,product:0,scores:{},decided:false},timer,filter='all',editing=0,example=1,view='overview';
+try{const x=JSON.parse(localStorage.getItem(key));if(x&&Array.isArray(x.done)&&models[x.base]&&products[x.product]&&x.scores)state=x}catch{}
+function say(t){$('toast').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',3200)}
+function save(){
+ let local=true;try{localStorage.setItem(key,JSON.stringify(state))}catch{local=false}
+ $('storage').textContent=local?'Lưu trên trình duyệt này · Dữ liệu gốc 20/12/2026':'Chỉ lưu trong phiên này · Hãy xuất báo cáo trước khi đóng';
+}
+const evidence=[
+ ['audio','ViMD · 33,55 phút âm thanh','97 đoạn huấn luyện, 17 phát triển, 13 kiểm thử nội bộ. Cả 78 người nói đều thuộc mẫu Quảng Bình.'],
+ ['cpu','Zipformer · 26,36 triệu tham số','Kaggle v2 hoàn thành 12 bước trên tín hiệu tổng hợp. V3 đã thử nạp lại trên máy và tiếp tục đến bước 3.'],
+ ['target','Kiểm thử v3 · WER 100%','Một đoạn ViMD dài 5,75 giây có 11 lỗi thay thế và 12 lỗi xóa trên 23 âm tiết. Chưa đủ để suy ra chất lượng cuộc họp.'],
+ ['doc','Thuyết minh · 16 trang','Đã biên dịch 8 phần và 3 phụ lục theo mẫu Bảng B. Cần minh chứng đa vùng, thông tin nhóm và chữ ký.']
+];
+function task(t){
+ const i=tasks.indexOf(t);
+ return '<label class="row task"><input type="checkbox" data-task="'+i+'" '+(state.done.includes(i)?'checked':'')+'><span class="grow"><b>'+t[1]+'</b><span class="sub">'+t[2]+'</span></span></label>'
+}
+function wave(){
+ let s='<svg class="wave" viewBox="0 0 560 300" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="bars"><stop stop-color="#159680"/><stop offset=".52" stop-color="#bafa98"/><stop offset=".83" stop-color="#56e7c7"/><stop offset="1" stop-color="#239580"/></linearGradient><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="#b5ead7" opacity=".19"/></pattern></defs><rect width="560" height="300" fill="url(#dots)"/>';
+ let line='',sum=(x,c,w)=>Math.exp(-(((x-c)/w)**2));
+ for(let i=0;i<140;i++){let x=i*4+1,a=5+35*sum(x,90,34)+83*sum(x,194,39)+118*sum(x,264,26)+69*sum(x,335,38)+38*sum(x,433,25)+20*sum(x,505,16);
+ let h=Math.round(a*(.32+.68*Math.pow(Math.abs(Math.cos(i*4.766+Math.sin(i*7.51)*1.23)),1.4)));
+ line+='M'+x+' '+(150-h)+'v'+(2*h)}
+ for(let i=0;i<7;i++)s+='<path d="M0 '+(150+i*3)+' C100 145 150 '+(80+i*8)+' 240 '+(140+i*5)+' S365 '+(215-i*6)+' 560 '+(120+i*6)+'" stroke="#75e6cb" fill="none" opacity=".12"/>';
+ s+='<path d="'+line+'" stroke="url(#bars)" stroke-linecap="round" stroke-width="2.5"/>';
+ for(let x=10;x<560;x+=10)s+='<path d="M'+x+' 267v'+(x%50===0?8:3)+'" stroke="#9bd6c5" opacity=".45"/>';
+ return s+'</svg>'
+}
+function home(){
+ const n=state.done.length,next=tasks.filter((t,i)=>!state.done.includes(i)).slice(0,3),m=models[state.base],p=products[state.product];
+ const stat=(ico,c,label,val,note)=>'<div class="stat"><div class="label">'+box(ico,c)+label+'</div><div class="value">'+val+'</div><div class="note">'+note+'</div></div>';
+ return '<div class="hero">'+wave()+'<div class="eyebrow">BSR05 &nbsp; / &nbsp; Bảng B · Prototype</div><h1>Chép lời cuộc họp tại&nbsp;BSR</h1><p>Nguyên mẫu đã chạy trên máy. Việc cần kiểm chứng tiếp theo là khả năng nhận dạng giọng Quảng Ngãi trong cuộc họp.</p><div class="flex">'+go('models','So sánh mô hình','btn')+'<a class="btn ghost" target="_blank" rel="noopener" href="docs/bsr05/main.pdf">'+ic('doc')+'Thuyết minh</a></div></div>'+
+ '<div class="stats">'+stat('box','','Tiến độ công việc',n+' <small>/ '+tasks.length+' việc</small>','<progress aria-label="Tiến độ công việc" value="'+n+'" max="'+tasks.length+'"></progress>')+stat('audio','blue','Dữ liệu ViMD','127 <small>đoạn</small>','33,55 phút · Quảng Bình')+stat('users','amber','Giọng Quảng Ngãi','0 <small>người nói</small>','Trong mẫu đã kiểm tra')+stat('stack','purple','Mô hình đối chiếu','5 <small>ứng viên</small>','Cùng 1 mô hình của nhóm')+'</div>'+
+ '<div class="grid"><div class="card">'+head('Việc cần làm tiếp',go('work','Tất cả công việc'))+(next.length?next.map(task).join(''):'<p class="sub">Bạn đã đánh dấu xong toàn bộ công việc. Hãy kiểm tra hồ sơ trước khi nộp.</p>')+
+ '<div class="row" style="margin-top:15px;align-items:center">'+ic('clock')+'<span class="sub">Hạn nộp · <strong>23:59 ngày 01/03/2027</strong></span></div></div>'+
+ '<div class="card">'+head('Hướng thử nghiệm',tag(state.decided?'Đã chọn':'Đề xuất'))+
+ '<div class="row">'+box('cpu','blue')+'<div class="grow"><span class="note">Baseline tham chiếu</span><h3>'+m[0]+'</h3><p class="sub">'+(!state.base?'Đo cùng Whisper small để so sánh hai mô hình 244M trên cùng tập tiếng Việt.':m[5])+'</p></div></div>'+
+ '<div class="row">'+box('target')+'<div class="grow"><span class="note">Sản phẩm ưu tiên</span><h3>'+p[1]+'</h3><p class="sub">'+p[3]+'</p></div></div><div class="flex" style="margin-top:20px">'+go('product','Xem phương án sản phẩm')+'</div></div></div>'+
+ '<div class="card space">'+head('Kết quả đã kiểm chứng',tag('20/12/2026','plain'))+'<div class="grid" style="gap:0 32px">'+evidence.map(([i,h,t])=>'<div class="row">'+box(i)+'<div><b>'+h+'</b><p class="sub">'+t+'</p></div></div>').join('')+'</div></div>'
+}
+function work(){
+ const n=state.done.length;
+ return title('Công việc của nhóm',n+' trong '+tasks.length+' việc đã hoàn thành. Mỗi việc được tính một lần, độc lập với thang điểm cuộc thi.')+
+ '<div class="filters">'+[['all','Tất cả'],['todo','Cần làm · '+(tasks.length-n)],['done','Đã xong · '+n]].map(([k,t])=>'<button data-filter="'+k+'" aria-pressed="'+(filter===k)+'">'+t+'</button>').join('')+'</div><div class="grid">'+
+ (groups.map((g,k)=>{let a=tasks.filter(t=>t[0]===k),b=a.filter(t=>filter==='all'||state.done.includes(tasks.indexOf(t))===(filter==='done'));
+ return b.length?'<div class="card">'+head(g,tag(a.filter(t=>state.done.includes(tasks.indexOf(t))).length+' / '+a.length))+b.map(task).join('')+'</div>':''}).join('')||'<p>Không có việc nào ở trạng thái này.</p>')+'</div>'+
+ call('Các mốc của Bảng B','Nộp hồ sơ đến 23:59 ngày 01/03/2027 · Bán kết 27/03 · Chung kết 23/04. '+source('https://greenova.tdtu.vn/the-le','Thể lệ'))+
+ '<div class="flex">'+go('models','Chọn baseline','btn go')+'</div>'
+}
+
+const fmt=v=>v===''||v==null?'—':Number(v).toLocaleString('vi-VN',{maximumFractionDigits:5});
+const hf='https://huggingface.co/';
+function compare(){
+ const b=models[state.base],s=state.scores[state.base];
+ return title('So sánh mô hình','Nhóm dự kiến thử năm mô hình có sẵn để đối chiếu với Zipformer tự huấn luyện. Trang này lưu số đo bạn nhập sau khi đánh giá. Chọn baseline để đặt mốc so sánh.')+
+ call('Mốc đang chọn · '+b[0],(state.base===0?'PhoWhisper-small là lựa chọn thử đầu tiên vì đã tinh chỉnh cho tiếng Việt. So với Whisper small để kiểm tra lợi ích trên cùng quy mô.':b[5])+' '+(s?'Đã có kết quả nhập tay cho mốc này.':'Chưa có số đo trên tập chung.'))+
+ '<div class="card table"><table><thead><tr><th>Mô hình và nguồn</th><th>Vai trò và cách thử</th><th>Chọn mốc</th><th>WER</th><th>WER Quảng Ngãi</th><th>RTF</th><th>Số đo</th></tr></thead><tbody>'+
+ models.map((m,i)=>{let r=state.scores[i]||{};return '<tr class="'+(i===state.base?'selected':'')+'"><td class="model">'+(m[2]?source(hf+m[2],m[0]):'<b>'+m[0]+'</b>')+'<span class="note">'+m[1]+' · '+m[3]+'</span>'+(i===2||i===3?tag('Rà quyền trước khi dùng','amber'):'')+'</td><td class="method"><b>'+m[4]+'</b><span class="note">'+m[5]+'</span></td><td><button class="btn mini '+(state.base===i?'go':'')+'" data-base="'+i+'" aria-pressed="'+(state.base===i)+'">'+(state.base===i?'Đang chọn':'Chọn mốc')+'</button></td>'+
+ ['wer','qn','rtf'].map((k,j)=>'<td class="num" data-label="'+['WER','WER Quảng Ngãi','RTF'][j]+'">'+fmt(r[k])+(r[k]!=null&&r[k]!==''&&j<2?'%':'')+'</td>').join('')+
+ '<td class="command"><button class="btn mini" data-edit="'+i+'">'+ic('edit')+(r.set?'Sửa':'Nhập')+'</button></td></tr>'}).join('')+
+ '</tbody></table></div><p class="note" style="margin:10px 0">Dấu — nghĩa là chưa đo. M = triệu tham số. Tên mô hình liên kết tới đúng bản phát hành. '+source('https://github.com/VinAIResearch/PhoWhisper','Quy mô PhoWhisper')+' · '+source('https://github.com/openai/whisper','VRAM tham khảo Whisper')+'</p>'+
+ results()+
+ '<details open><summary>Đo thế nào để chọn baseline?</summary><ol class="sub">'+
+ '<li><b>Khóa dữ liệu.</b> Có đủ quyền sử dụng, tách người và cuộc họp, soát lời tham chiếu, đánh dấu tiếng ồn và chồng giọng. Kiểm tra nguy cơ trùng nguồn huấn luyện. ViMD Quảng Bình chỉ dùng kiểm tra kỹ thuật.</li>'+
+ '<li><b>Giữ cùng điều kiện.</b> Chạy trên dev, cùng đoạn mono 16 kHz, chuẩn hóa Unicode NFC, chữ thường và dấu câu như nhau. Ghi máy, phiên bản mô hình, giải mã và độ chính xác số. Cấu hình CPU đo riêng.</li>'+
+ '<li><b>Chấm theo người dùng.</b> Báo WER theo âm tiết trên toàn tập, Bắc, Trung, Nam và riêng Quảng Ngãi. Không cộng Quảng Ngãi hai lần. Ghi lỗi cụm thiết bị, số đo, phủ định và tỷ lệ thời gian xử lý trên thời lượng âm thanh (RTF).</li>'+
+ '<li><b>Chọn trên dev.</b> Lọc phương án đủ quyền và chạy được trên máy mục tiêu. Ưu tiên ít lỗi ở Quảng Ngãi và cụm quan trọng, sau đó so WER chung, RTF và VRAM. Cố định cấu hình rồi xác nhận trên test độc lập.</li></ol></details>'+
+ '<details><summary>Quyền sử dụng và giới hạn so sánh</summary><p class="sub space">Giấy phép ghi theo từng trang mô hình. Các bản có NC hoặc ND cần rà kỹ trước khi chuyển giao hoặc phân phối bản sửa đổi. Tách quyền của trọng số, mã và dữ liệu. Các mô hình có sẵn chỉ để đối chứng, Zipformer BSR05 vẫn khởi tạo từ đầu. Không dùng WER của một đoạn thử hoặc số liệu trên bảng xếp hạng bên ngoài để xếp hạng ở đây.</p></details>'+
+ '<div class="flex space">'+go('product','Chọn sản phẩm','btn go')+'</div>'
+}
+function results(){
+ const entries=Object.entries(state.scores);if(!entries.length)return '';
+ const ref=state.scores[state.base];
+ let rows=entries.map(([id,r])=>{
+ let same=ref&&ref.set===r.set&&ref.device===r.device&&ref.protocol===r.protocol;
+ const regions=[r.north,r.central,r.south];const macro=regions.every(v=>v!=null&&v!=='')?fmt(regions.reduce((n,v)=>n+Number(v),0)/3)+'%':'—';let delta=!ref?'Chưa có số đo baseline':Number(id)===state.base?'Mốc so sánh':!same?'Khác tập hoặc cấu hình':r.wer===''||ref.wer===''?'Thiếu WER':'Chênh WER so với mốc · '+fmt(r.wer-ref.wer)+' điểm %';
+ return '<div class="row"><div class="grow long"><b>'+models[id][0]+' · '+esc(r.set)+'</b><p class="sub">'+esc(r.device)+' · '+esc(r.protocol)+'</p><p class="sub">'+fields.map(([k,t,u])=>t+' '+fmt(r[k])+(r[k]===''?'':u)).join(' · ')+' · WER trung bình 3 miền '+macro+'</p><p class="note">'+esc(r.notes)+'</p></div>'+tag(delta,'plain')+'</div>'
+ }).join('');
+ return '<div class="card space">'+head('Kết quả nhập tay',tag('WER thấp hơn là tốt hơn'))+rows+'</div>'
+}
+function product(){
+ let p=products[state.product];
+ return title('Chọn sản phẩm Bảng B','Đề xuất làm trợ lý rà soát biên bản trước. Luồng nghe lại và sửa câu tận dụng mốc thời gian hiện có, đồng thời cho phép đo trực tiếp công sức của thư ký.')+
+ '<div class="products">'+products.map((m,i)=>'<div class="product '+(i===state.product?'active':'')+'"><div class="head">'+box(m[0],['','blue','purple'][i])+tag(['Ưu tiên','Mở rộng','Rủi ro cao'][i],['','plain','amber'][i])+'</div><h2>'+m[1]+'</h2><p>'+m[2]+'</p>'+['Luồng sử dụng','Khoảng trống','Cách kiểm chứng'].map((t,k)=>'<p><b>'+t+'</b>'+m[k+3]+'</p>').join('')+'<button class="btn '+(i===state.product?'go':'')+'" data-pick="'+i+'" aria-pressed="'+(i===state.product)+'">'+(i===state.product?(state.decided?'Đã chọn':'Chọn hướng đề xuất'):'Chọn phương án')+'</button></div>').join('')+'</div>'+
+ call((state.decided?'Đã chọn':'Đang đề xuất')+' · '+p[1],'Baseline tham chiếu là '+models[state.base][0]+'. Chỉ chọn mô hình tích hợp sau khi đánh giá trên dữ liệu chung và rà quyền sử dụng. '+p[5])+
+ '<div class="grid"><div class="card">'+head('Vì sao cần rà lại câu?',tag('Ví dụ văn bản'))+'<p class="sub">Câu gốc “Tổ chưa xác nhận lịch bảo trì bơm.” Hai bản chép đều sai 1/8 âm tiết, nhưng chỉ một bản đảo ngược trạng thái công việc.</p><div class="filters">'+['Đổi chủ thể','Đổi ý phủ định'].map((t,i)=>'<button data-example="'+i+'" aria-pressed="'+(example===i)+'">'+t+'</button>').join('')+'</div>'+
+ '<div class="example">'+(example?'Tổ <mark>đã</mark> xác nhận lịch bảo trì bơm.':'<mark class="ok">Nhóm</mark> chưa xác nhận lịch bảo trì bơm.')+'</div><b>WER 12,5% · '+(example?'Thiếu cụm “chưa xác nhận”':'Giữ nguyên cụm phủ định')+'</b><p class="note space">Bộ chấm đã kiểm tra hai câu giả lập có tham chiếu. Tự phát hiện lỗi trong cuộc họp mới vẫn cần phát triển.</p></div>'+
+ '<div class="card">'+head('Trọng tâm Chung kết')+[['Hoàn thiện và kiểm chứng',30],['Ứng dụng và hiệu quả',25],['Tính mới',20],['Khả năng nhân rộng',15],['Trình diễn và bảo vệ',10]].map(([t,n])=>'<div style="margin-top:12px"><div class="flex" style="justify-content:space-between"><span class="sub">'+t+'</span><b>'+n+' điểm</b></div><progress aria-label="'+t+'" style="margin:5px 0" value="'+n+'" max="30"></progress></div>').join('')+'<p class="note space">Hai tiêu chí đầu chiếm 55/100 điểm. Đây là trọng số của cuộc thi, không phải điểm nhóm đã đạt.</p></div></div>'
+}
+function edit(i){
+ editing=i;let r=state.scores[i]||{};
+ const f=(key,t,h)=>'<label class="field wide">'+t+'<input name="'+key+'" maxlength="110" required pattern=".*[^ ].*" placeholder="'+h+'" value="'+esc(r[key])+'"></label>';
+ $('editForm').innerHTML='<div class="head"><h2 id="edit-title">'+models[i][0]+'</h2><button type="button" class="btn mini" data-close aria-label="Đóng">'+ic('close')+'</button></div><p class="sub">Một bản đo cho mỗi mô hình. Để trống chỉ số chưa đo. Xuất báo cáo trước khi thay kết quả cũ.</p><div class="formgrid">'+f('set','Mã tập và phiên bản','Ví dụ: hop-dev-v1')+f('device','Thiết bị','Ví dụ: Tesla T4')+f('protocol','Quy trình so sánh chung','Ví dụ: mono16k-fp16-batch1')+
+ fields.map(([k,t,u])=>'<label class="field">'+t+' ('+u+')<input type="number" inputmode="decimal" min="0" '+(k==='miss'?'max="100"':'')+' step="any" name="'+k+'" value="'+esc(r[k])+'"></label>').join('')+
+ '<label class="field wide">Ghi chú và nguồn đo<textarea name="notes" rows="2" maxlength="700" placeholder="Phiên bản, giải mã, cỡ mẫu, số người, thời lượng, tệp kết quả…">'+esc(r.notes)+'</textarea></label></div><p id="err" role="alert" style="color:#9f361f"></p><div class="flex space">'+(r.set?'<button type="button" class="btn" data-delete>Xóa số đo</button>':'')+'<button type="button" data-close class="btn" style="margin-left:auto">Hủy</button><button class="btn go">Lưu kết quả</button></div>';
+ $('editor').showModal()
+}
+$('editForm').onsubmit=e=>{
+ e.preventDefault();let r=Object.fromEntries(new FormData(e.target));
+ if(!fields.some(([k])=>r[k]!=='')){$('err').textContent='Cần ít nhất một chỉ số đã đo.';return}
+ for(let k in r)r[k]=r[k].trim();
+ state.scores[editing]=r;$('editor').close();save();render();say('Đã lưu kết quả của '+models[editing][0]);
+};
+function report(){
+ let lines=['# BSR05 · Greenova 2027',new Date().toLocaleString('vi-VN'),'','Baseline tham chiếu: '+models[state.base][0],(state.decided?'Đã chọn: ':'Đề xuất: ')+products[state.product][1],...products[state.product].slice(2),'','## Minh chứng gốc · 20/12/2026',...evidence.map(t=>'- '+t[1]+'. '+t[2]),'','## Công việc',...tasks.map((t,i)=>'- ['+(state.done.includes(i)?'x':' ')+'] '+t[1]+' — '+t[2]),'','## So sánh mô hình'];
+ models.forEach(([name,size,url,license],i)=>{
+ let r=state.scores[i];lines.push('','### '+name+' · '+size,license,url?hf+url:'Mô hình nội bộ');
+ if(r)lines.push(r.set+' · '+r.device+' · '+r.protocol,...fields.map(([k,t,u])=>'- '+t+': '+fmt(r[k])+(r[k]===''?'':u)),r.notes);else lines.push('Chưa nhập kết quả trên tập chung.')
+ });
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/markdown;charset=utf-8'}));a.download='BSR05-bao-cao.md';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+function render(){
+ document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.go===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ $('main').innerHTML=({overview:home,work,models:compare,product})[view]();
+}
+function route(){
+ view=['overview','work','models','product'].includes(location.hash.slice(1))?location.hash.slice(1):'overview';
+ if($('editor').open)$('editor').close();render();scrollTo(0,0)
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if(d.go){if(view===d.go)scrollTo(0,0);else location.hash=d.go;return}
+ if(b.id==='export')return report();
+ if('close' in d)return $('editor').close();
+ if('edit' in d)return edit(+d.edit);
+ if('delete' in d){if(!confirm('Xóa số đo đã nhập cho '+models[editing][0]+'?'))return;delete state.scores[editing];$('editor').close()}
+ else if('filter' in d)filter=d.filter;
+ else if('base' in d){state.base=+d.base;say('Baseline · '+models[state.base][0])}
+ else if('pick' in d){state.product=+d.pick;state.decided=true;say('Đã chọn '+products[state.product][1])}
+ else if('example' in d)example=+d.example;
+ else return;
+ save();render()
+});
+document.addEventListener('change',e=>{
+ if(!e.target.matches('[data-task]'))return;
+ let i=+e.target.dataset.task;
+ if(e.target.checked)state.done.push(i);else state.done=state.done.filter(x=>x!==i);
+ save();render();
+ const next=document.querySelector('[data-task="'+i+'"]');if(next)next.focus({preventScroll:true});
+});
+window.addEventListener('hashchange',route);save();route();
+</script>
+</body>
+</html>
