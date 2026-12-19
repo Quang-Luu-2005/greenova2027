@@ -1,0 +1,60 @@
+\phan{Mô tả giải pháp và cơ sở khoa học, công nghệ}
+\subsection{Mô tả giải pháp và sản phẩm}
+Nguyên mẫu BSR05 chạy qua dòng lệnh. Người vận hành cung cấp tệp âm thanh và một bộ trọng số đã lưu. Chương trình chia âm thanh thành các cửa sổ dài tối đa 25 giây, chồng nhau 2 giây, giải mã từng cửa sổ và ghép kết quả ở biên. Hai tệp đầu ra phục vụ các nhu cầu khác nhau. Tệp TXT cho phép đọc nhanh nội dung, còn tệp JSON giữ mốc thời gian ước lượng để tìm lại từng đoạn.
+
+\subsection{Cấu trúc và quy trình hoạt động}
+\begin{center}
+\small
+\fbox{\parbox{.9\linewidth}{\centering
+\textbf{Chuẩn bị dữ liệu}\\
+Bản ghi và lời tham chiếu $\to$ Kiểm tra quyền và chất lượng\\
+$\downarrow$\\
+Tách nhóm người nói $\to$ Cố định tập huấn luyện, phát triển, kiểm thử\\[6pt]
+\textbf{Huấn luyện}\\
+Đặc trưng log-Mel và nhãn BPE $\to$ Zipformer $\to$ CTC và RNN-T\\
+$\downarrow$\\
+Đánh giá trên tập phát triển $\to$ Lưu mô hình tốt nhất và trạng thái mới nhất\\[6pt]
+\textbf{Suy luận}\\
+Âm thanh mới $\to$ Chia cửa sổ $\to$ Giải mã CTC $\to$ Ghép biên $\to$ TXT và JSON}}
+\par\smallskip
+\textbf{Hình 1.} Ba giai đoạn của nguyên mẫu. Khi suy luận chỉ cần âm thanh và mô hình đã lưu.
+\end{center}
+
+Mô hình tốt nhất được chọn bằng sai số trung bình ba miền khi có đủ nhóm trên tập phát triển. Nếu thiếu miền, chương trình dùng sai số gộp và ghi rõ điều kiện này. Trạng thái mới nhất chứa cả bộ tối ưu, lịch tốc độ học và thông tin phục hồi để tiếp tục từ cuối một vòng huấn luyện.
+
+\subsection{Tính mới, sáng tạo và điểm khác biệt}
+Đóng góp của dự án nằm ở cách kiểm tra bản chép lời theo yêu cầu BSR05. Cùng một lỗi thay thế âm tiết có thể chỉ làm thay đổi cách diễn đạt hoặc đảo ngược một kết luận. Vì vậy, bên cạnh thống kê lỗi chung, nguyên mẫu đối chiếu các cụm tham chiếu có gắn nhãn và tách riêng nhóm Quảng Ngãi trong miền Trung.
+
+Cách làm này cho phép truy tìm loại sai sót cần khắc phục khi hai cấu hình có tỷ lệ lỗi chung gần nhau. Khả năng giảm lỗi thực tế so với một hệ thống khác vẫn là câu hỏi cần kiểm chứng.
+
+\clearpage
+\subsection{Cơ sở khoa học, công nghệ và phương pháp}
+ViMD tập hợp 102,56 giờ lời nói, phân theo 63 tỉnh, thành tại thời điểm xây dựng bộ dữ liệu. Các tác giả khảo sát cả nhận diện phương ngữ và nhận dạng tiếng nói~\cite{vimd}. Trong nghiên cứu này, nhãn giọng phục vụ việc lấy mẫu và phân tích sai số. Khi suy luận, mô hình nhận trực tiếp âm thanh mà không yêu cầu người dùng khai báo vùng miền.
+
+Zipformer xử lý chuỗi âm thanh ở nhiều độ phân giải thời gian để giảm chi phí tính toán tại các tầng giữa~\cite{zipformer}. Tại VLSP 2025, Hy Nguyen Thien~\cite{vlsp} huấn luyện Zipformer từ đầu với hàm mất mát kết hợp CTC và RNN-T trên khoảng 4.000 giờ tiếng Việt sau tăng cường. Chúng tôi kế thừa cách kết hợp hai mục tiêu huấn luyện này. Do khác biệt về quy mô dữ liệu và điều kiện thu âm, việc so sánh trực tiếp tỷ lệ lỗi giữa hai nghiên cứu sẽ thiếu cơ sở.
+
+\muc{Cấu hình thực nghiệm}Cấu hình cơ sở gồm bộ mã hóa Zipformer dùng chung và hai nhánh CTC, RNN-T với tổng cộng 26.355.301 tham số khởi tạo ngẫu nhiên. Đầu vào là đặc trưng log-Mel 80 chiều. Bộ tách đơn vị văn bản BPE học 2.048 đơn vị từ bản chép lời của tập huấn luyện. Khi đánh giá, bộ giải mã chọn nhãn CTC có xác suất cao nhất ở mỗi khung rồi gộp nhãn lặp và loại nhãn trống.
+
+\muc{Dữ liệu kiểm tra}Chúng tôi lấy tệp có chỉ số 00066 trong 103 tệp của tập huấn luyện ViMD. Trong 146 đoạn đầu vào, 19 đoạn nằm ngoài khoảng 2--25 giây, còn lại 127 đoạn. Các đoạn có chung mã người nói, mã bản ghi hoặc dấu vân tay âm thanh được xếp cùng nhóm trước khi chia tập. Bảng~\ref{tab:split} mô tả cách chia nội bộ, độc lập với tập kiểm thử chính thức của ViMD.
+
+\begin{table}[htbp]
+\centering
+\caption{Mẫu giọng Quảng Bình dùng để kiểm tra quy trình}
+\label{tab:split}
+\smallskip
+\begin{tabular*}{0.92\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Tập nội bộ & Số đoạn & Số người nói & Thời lượng (phút) \\
+\midrule
+Huấn luyện & 97 & 57 & 25,01 \\
+Phát triển & 17 & 12 & 4,99 \\
+Kiểm thử & 13 & 9 & 3,55 \\
+\midrule
+Tổng & 127 & 78 & 33,55 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\muc{Thiết kế đối chứng}Thí nghiệm cơ sở (E0) giữ phân bố tự nhiên. E1 dành 40\% thời lượng cho dữ liệu có nhãn giọng đã xác minh, chia đều phần này cho ba miền. E2 bổ sung nhiễu và tiếng vang vào E1. E3 thêm nhiệm vụ dự đoán vùng giọng vào E2. Các phép so sánh giữ cố định cách chia tập, bộ BPE, ngân sách huấn luyện và bộ giải mã.
+
+Chúng tôi sẽ so sánh từng cặp E1 với E0, E2 với E1 và E3 với E2 trên cùng tập kiểm thử. Việc thay đổi từng yếu tố giúp phân biệt tác động của chiến lược lấy mẫu, điều kiện âm học và nhiệm vụ phụ. Các số đo từ dữ liệu tổng hợp chỉ được dùng để kiểm tra mã nguồn.

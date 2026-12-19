@@ -1,0 +1,12 @@
+\phan{Tóm tắt dự án}
+\muc{Vấn đề}Trong một cuộc họp kỹ thuật, thư ký vừa phải theo dõi diễn biến trao đổi, vừa ghi lại ai đề xuất điều gì và kết luận nào thay thế ý kiến trước đó. Tại BSR, người dự họp sử dụng nhiều giọng tiếng Việt. Khả năng nhận dạng giọng Quảng Ngãi là một yêu cầu riêng của bài toán BSR05~\cite{bsr05}. Sai số trung bình trên cả cuộc họp có thể che khuất lỗi của những người phát biểu ít hơn.
+
+\muc{Giải pháp}Dự án thuộc lĩnh vực chuyển đổi số và trí tuệ nhân tạo. Nhóm phát triển một nguyên mẫu phần mềm nhận tệp âm thanh và xuất văn bản kèm mốc thời gian theo đoạn. Người lập biên bản có thể đối chiếu bản chép lời với bản ghi. Hệ thống dùng chung một bộ mã hóa Zipformer cho các giọng tiếng Việt và có thể chạy suy luận tại máy sau khi cài đặt.
+
+\muc{Điểm khác biệt}Quy trình đánh giá tập trung vào hai câu hỏi. Mô hình mắc lỗi nhiều hơn ở nhóm người nói nào? Những lỗi đó ảnh hưởng thế nào đến tên thiết bị, số đo và ý phủ định? Phần mềm đã có chức năng tính sai số theo nhóm giọng và đối chiếu cụm từ được đánh dấu trong bản tham chiếu. Việc đối chiếu này diễn ra khi đánh giá mô hình, chưa tự động cảnh báo lỗi trong một cuộc họp mới.
+
+\muc{Mức độ hoàn thiện}Nhóm đã kiểm tra nhập dữ liệu, huấn luyện ngắn, khôi phục trạng thái và xuất bản chép lời. Mẫu ViMD còn 127 đoạn của 78 người sau lọc, tổng thời lượng 33,55 phút. Toàn bộ mẫu thuộc Quảng Bình. Thử nghiệm trên GPU đã xác nhận chương trình có thể cập nhật trọng số, nhưng chưa có đủ bằng chứng để kết luận về khả năng nhận dạng giọng Quảng Ngãi hoặc hiệu quả trong phòng họp.
+
+\muc{Giá trị và bước tiếp theo}Giá trị dự kiến là giảm thời gian thư ký phải nghe lại bản ghi mà vẫn bảo toàn các chi tiết quan trọng. Nhóm đề xuất thu 12 cuộc họp mô phỏng có sự đồng ý của người tham gia, tách người nói giữa các tập và đánh giá trên cùng một bộ câu tham chiếu. Hiệu quả sử dụng sẽ được đo bằng thời gian hoàn thiện bản chép lời và số lỗi còn lại sau hiệu đính.
+
+\bigskip\noindent\textbf{Từ khóa.} Nhận dạng tiếng nói tiếng Việt, giọng Quảng Ngãi, Zipformer, chép lời cuộc họp, đánh giá theo vùng miền.

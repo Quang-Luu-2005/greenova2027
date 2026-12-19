@@ -1,0 +1,21 @@
+\phan{Giá trị, hiệu quả và tác động}
+\muc{Giá trị với người lập biên bản}Câu hỏi thực tế là thư ký có thể hoàn thiện một bản ghi chính xác nhanh hơn bao nhiêu khi được cung cấp bản chép lời ban đầu. Tốc độ chạy mô hình chỉ phản ánh một phần công việc. Nếu tên thiết bị thường xuyên bị chép sai, thời gian tìm và sửa từng lỗi có thể làm mất lợi ích của việc nhận dạng tự động.
+
+\muc{Thiết kế đo trước và sau}Mỗi người tham gia sẽ xử lý hai nhóm bản ghi có thời lượng và mức nhiễu tương đương. Với nhóm thứ nhất, người tham gia nghe và chép lại. Với nhóm thứ hai, người tham gia hiệu đính bản chép do mô hình tạo. Thứ tự được đảo giữa những người tham gia để hạn chế ảnh hưởng của việc làm quen. Mỗi người chỉ nghe một phiên bản của cùng một tình huống.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}P{3.3cm}YP{3.2cm}@{}}
+\toprule Chỉ số & Cách đo dự kiến & Bằng chứng hiện có\\\midrule
+Công sức hiệu đính & Số phút thao tác cho mỗi giờ ghi âm, tính cả thời gian nghe lại. & Chưa thực hiện.\\
+Độ chính xác sau sửa & Người thứ hai đối chiếu mã thiết bị, số đo và ý phủ định với lời gốc. & Chưa thực hiện.\\
+Khác biệt vùng miền & So sánh WER theo miền và riêng Quảng Ngãi, kèm số người và số âm tiết. & Thiếu tập ba miền.\\
+Tài nguyên tính toán & Ghi thời gian xử lý và bộ nhớ đỉnh theo thiết bị, kích thước lô và loại tín hiệu. & Có phép thử ngắn ở Phần VII.\\
+Năng lượng & Đo điện năng tiêu thụ trong một phiên, quy đổi ra Wh trên mỗi giờ âm thanh. & Chưa thực hiện.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\muc{Cách diễn giải}Với $T_0$ và $T_1$ là số phút thao tác trên mỗi giờ âm thanh khi chép thủ công và khi hiệu đính, thời gian tiết kiệm được tính bằng $T_0-T_1$. Giá trị âm cho thấy quy trình có hỗ trợ mất nhiều thời gian hơn. Kết quả chỉ có ý nghĩa sử dụng khi đặt cạnh số lỗi còn sót sau hiệu đính, đặc biệt là lỗi làm thay đổi trạng thái công việc.
+
+\muc{Giới hạn kết luận}Chưa có phép đo với thư ký tại BSR. Nhóm chưa quy đổi tốc độ huấn luyện thành tiền tiết kiệm, mức giảm điện năng hay lượng phát thải. Những đại lượng này cần dữ liệu sử dụng thực tế và một phương án đối chiếu xác định trước.

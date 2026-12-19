@@ -1,0 +1,88 @@
+% !TeX program = xelatex
+% !BIB program = bibtex
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=30mm,right=20mm,top=23mm,bottom=23mm,headheight=16pt,headsep=5mm,footskip=11mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,
+  ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]
+\usepackage{booktabs,amsmath,tabularx,titlesec,fancyhdr,amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Nhận dạng tiếng Việt đa vùng miền trong cuộc họp kỹ thuật tại BSR},pdflang={vi-VN}}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\tablename}{Bảng}
+\setlength{\parindent}{1.4em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.09}
+\raggedbottom
+\newcommand{\tacgia}{} % Điền họ tên tác giả theo thứ tự công bố.
+\newcommand{\donvi}{}  % Điền đơn vị và email liên hệ.
+\renewcommand{\contentsname}{Mục lục}
+\newcommand{\baitoan}{BSR05 -- Xây dựng giải pháp ứng dụng AI nhận dạng giọng nói và chuyển đổi thành văn bản trong cuộc họp}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.23}
+\newcommand{\phan}[1]{\clearpage\refstepcounter{section}%
+\section*{Phần \Roman{section}.\enspace #1}%
+\addcontentsline{toc}{section}{\Roman{section}. #1}}
+\newcommand{\phuluc}[1]{\clearpage\phantomsection\section*{#1}\addcontentsline{toc}{section}{#1}}
+\newcommand{\muc}[1]{\par\medskip\noindent\textbf{#1.}\enspace}
+\titleformat{\section}{\Large\bfseries}{\thesection}{.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection.}{.5em}{}
+\titlespacing*{\section}{0pt}{0pt}{12pt}
+\titlespacing*{\subsection}{0pt}{12pt}{5pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small GREENOVA Challenge 2027}
+\fancyhead[R]{\small BSR05\quad $\cdot$ \quad Bảng B}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\begin{document}
+\thispagestyle{empty}
+\begin{center}
+{\large\bfseries CUỘC THI ĐỔI MỚI SÁNG TẠO VÌ TƯƠNG LAI XANH\\[3pt]
+GREENOVA CHALLENGE 2027\par}
+\medskip
+Chủ đề “Công nghệ xanh và chuyển đổi số trong công nghiệp năng lượng”
+\vfill
+{\large THUYẾT MINH DỰ ÁN\par}
+\vspace{10mm}
+{\LARGE\bfseries Nhận dạng tiếng Việt đa vùng miền\\[5pt] trong cuộc họp kỹ thuật tại BSR\par}
+\vspace{12mm}
+{\large Bảng B \quad$\cdot$\quad Sản phẩm hiện hữu / Prototype\par}
+\end{center}
+\vfill
+\noindent\textbf{Lĩnh vực dự thi}\quad Chuyển đổi số và trí tuệ nhân tạo\par
+\medskip\noindent\textbf{Bài toán của BSR}\quad \baitoan\par
+\vspace{12mm}
+\noindent\textbf{Nhóm hoặc cá nhân thực hiện}\par
+\ifx\tacgia\empty
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}c Y P{5cm}@{}}
+\toprule STT & Họ và tên & Vai trò \\ \midrule
+1 & \dotfill & \dotfill \\ 2 & \dotfill & \dotfill \\ 3 & \dotfill & \dotfill \\ 4 & \dotfill & \dotfill \\ 5 & \dotfill & \dotfill \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\else\tacgia\par\donvi\par\fi
+\vfill
+\begin{center}
+Bản dự thảo \quad$\cdot$\quad Dữ liệu kiểm chứng đến ngày 20/12/2026\\[9pt]
+\ldots\ldots\ldots, ngày \ldots\ tháng \ldots\ năm \ldots
+\end{center}
+\clearpage
+{\small\setlength{\parskip}{0pt}\tableofcontents}
+\input{sections/00-tom-tat}
+\input{sections/01-gioi-thieu}
+\input{sections/02-phuong-phap}
+\input{sections/04-ke-hoach}
+\input{sections/05-tac-dong}
+\input{sections/06-phat-trien}
+\input{sections/07-kiem-chung}
+\input{sections/08-cam-ket}
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{Tài liệu tham khảo}
+\bibliographystyle{unsrt}
+\bibliography{references}
+\input{sections/03-danh-gia}
+\end{document}
