@@ -1,5 +1,7 @@
 # Greenova 2027
 
+**BSR05 · Bảng B · Sản phẩm hiện hữu / Prototype** — [Ràng buộc, thang điểm và hồ sơ dự thi](docs/bsr05/rang-buoc-bang-b.md) · [Bản thuyết minh](docs/bsr05/main.pdf)
+
 | Thư mục | Nội dung |
 | --- | --- |
 | [source-code](source-code/) | Mã nguồn, cấu hình, script và kiểm thử |

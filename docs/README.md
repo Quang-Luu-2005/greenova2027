@@ -2,6 +2,8 @@
 
 ## BSR05 · Bảng B · Sản phẩm hiện hữu / Prototype
 
+[Ràng buộc Bảng B, lịch thi, thang điểm và checklist nộp hồ sơ](bsr05/rang-buoc-bang-b.md)
+
 [Đọc bản thuyết minh PDF](bsr05/main.pdf) · [Mở mã LaTeX](bsr05/main.tex) · [Đọc phần giới thiệu](bsr05/sections/01-gioi-thieu.tex)
 
 Bản dự thảo trình bày theo tám phần của Phụ lục 2. Phần I tóm tắt dự án, phần II giới thiệu vấn đề và câu hỏi nghiên cứu, phần III trình bày phương pháp. Các phần IV–VI mô tả nguồn lực, tác động và hướng áp dụng. Phần VII ghi rõ điều đã kiểm chứng trên nguyên mẫu. Phần VIII dành cho đại diện dự thi rà soát và ký.
