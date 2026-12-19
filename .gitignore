@@ -1,0 +1,32 @@
+# Only dataset descriptions and directory placeholders belong in Git.
+/dataset/*/**
+!/dataset/*/README.md
+!/dataset/*/raw/
+!/dataset/*/processed/
+!/dataset/*/splits/
+!/dataset/*/raw/.gitkeep
+!/dataset/*/processed/.gitkeep
+!/dataset/*/splits/.gitkeep
+/dataset/*
+!/dataset/*/
+!/dataset/README.md
+
+# Local training artifacts and secrets
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.parquet
+*.wav
+*.flac
+.env
+.env.*
+!.env.example
+kaggle.json
+.venv/
+__pycache__/
+*.pyc
+~$*
+.DS_Store
+Thumbs.db
