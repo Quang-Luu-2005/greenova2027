@@ -1,14 +1,14 @@
 \phan{Lĩnh vực dự thi, vấn đề và nhu cầu thực tiễn}
 \subsection{Lĩnh vực dự thi và sự gắn kết với chủ đề cuộc thi}
-Dự án ứng dụng trí tuệ nhân tạo vào khâu lập hồ sơ cuộc họp trong ngành năng lượng. Với bài toán \emph{\baitoan}, phần việc được số hóa là tạo bản chép lời có thể tra cứu theo thời gian. Thư ký vẫn chịu trách nhiệm kiểm tra phát biểu và xác định nội dung đã được thống nhất.
+Dự án ứng dụng trí tuệ nhân tạo vào khâu lập hồ sơ cuộc họp trong ngành năng lượng. Với bài toán \emph{\baitoan}, phần việc được số hóa là tạo bản chép lời có thể tra cứu theo thời gian. Thư ký đối chiếu lời phát biểu và xác nhận kết luận.
 
 \subsection{Vấn đề cần giải quyết}
 Trong một cuộc họp giao ca, hai phát biểu “đã xác nhận” và “chưa xác nhận” chỉ khác nhau một âm tiết nhưng mô tả hai trạng thái công việc trái ngược. Nếu hệ thống chép sai âm tiết này, người đọc có thể hiểu rằng một đầu việc đang chờ xử lý đã hoàn tất. Ví dụ giả định ấy cho thấy vì sao người lập biên bản cần biết cả tần suất lỗi lẫn những loại thông tin dễ bị ghi sai.
 
 Một khó khăn khi đánh giá hệ thống là sự chênh lệch về thời lượng phát biểu giữa các nhóm giọng. Khi gộp tất cả các đoạn để tính tỷ lệ lỗi, nhóm có nhiều âm tiết tham chiếu hơn sẽ chi phối kết quả. Ngay cả khi báo cáo riêng từng miền, sai số của nhóm Quảng Ngãi vẫn có thể bị che khuất trong số liệu chung của miền Trung.
 
-\subsection{Đối tượng sử dụng và nhu cầu}
-Tại Công ty Cổ phần Lọc hóa dầu Bình Sơn (BSR), thư ký tổng hợp ý kiến của người tham dự đến từ nhiều đơn vị và vùng miền. Bài toán BSR05 đặt mục tiêu hỗ trợ công việc này bằng cách chuyển lời nói thành văn bản, với yêu cầu đánh giá riêng giọng Quảng Ngãi do mức độ sử dụng thường xuyên trong các cuộc họp~\cite{bsr05}. Đầu ra mà chúng tôi hướng tới là bản chép lời có mốc thời gian để thư ký đối chiếu với bản ghi trước khi lập biên bản.
+\subsection{Đối tượng sử dụng/thụ hưởng và nhu cầu}
+Tại BSR, thư ký tổng hợp ý kiến của người tham dự đến từ nhiều đơn vị và vùng miền. Bài toán BSR05 đặt mục tiêu hỗ trợ công việc này bằng cách chuyển lời nói thành văn bản, với yêu cầu đánh giá riêng giọng Quảng Ngãi do mức độ sử dụng thường xuyên trong các cuộc họp~\cite{bsr05}. Nguyên mẫu xuất mốc thời gian theo đoạn để thư ký nghe lại trước khi lập biên bản.
 
 Người rà soát kỹ thuật cần tìm lại phát biểu gốc khi có đính chính về mã thiết bị hoặc đơn vị đo. Nhu cầu này là giả thuyết thiết kế rút ra từ bối cảnh đề bài. Khảo sát trực tiếp và đo thời gian hoàn thiện biên bản tại BSR chưa thực hiện.
 

@@ -82,9 +82,11 @@ Các phép đo ở cột phải do nhóm lựa chọn. Đề bài không ấn đ
 
 ## 6. Việc cần làm trong repo
 
-Đối chiếu với [bản thuyết minh](main.pdf) tại commit `e99e479` ngày 20/12/2026. Đây là công việc nội bộ để chuẩn bị hồ sơ.
+Đối chiếu với [bản thuyết minh](main.pdf) ngày 20/12/2026. Đây là công việc nội bộ để chuẩn bị hồ sơ.
 
-- [ ] Sửa [cấu hình LaTeX](main.tex) từ TeX Gyre Termes 12 pt sang Times New Roman 13 pt. Biên dịch lại và kiểm tra phân trang, bảng, mục lục và vị trí ký.
+- [x] Đã chỉnh [cấu hình LaTeX](main.tex) theo Phụ lục 2. Đã kiểm tra 16 trang A4, Times New Roman cỡ 13 cho nội dung, tiêu đề bìa cỡ 14 và 16, mục lục, bảng và vị trí ký.
+- [x] Phần VII và Phụ lục C đã phân biệt kết quả giải mã một đoạn ViMD với phép kiểm tra hai câu văn bản giả lập.
+- [ ] Điền họ tên, vai trò, địa điểm và ngày tháng. Xác nhận thông tin dự toán, hỗ trợ và ký Phần VIII sau khi rà soát cam kết.
 - [ ] Bổ sung tập kiểm thử giọng Quảng Ngãi và các miền còn thiếu. Mẫu [ViMD](../../dataset/vimd/) hiện có 127 đoạn sau lọc, đều thuộc **Quảng Bình**.
 - [ ] Cập nhật [Phần VII](sections/07-kiem-chung.tex) bằng kết quả nhận dạng và thử nghiệm cuộc họp. Việc nạp lại checkpoint thành công chỉ xác nhận khả năng tiếp tục huấn luyện.
 - [ ] Đối chiếu số liệu giữa [kết quả](../../result/), [slide](../../slide/), poster và thuyết minh. Thử quét mã QR bằng thiết bị không đăng nhập tài khoản nhóm trước khi nộp.

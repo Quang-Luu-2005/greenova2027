@@ -1,51 +1,53 @@
-\phan{Nội dung kiểm chứng sản phẩm dành cho Bảng B}
-\subsection{Hiện trạng sản phẩm và nguyên mẫu}
-\begin{center}\small
+\phan{Nội dung kiểm chứng sản phẩm --~Chỉ~dành~cho~Bảng~B}
+\subsection{Hiện trạng sản phẩm/Prototype}
+\begin{center}
 \begin{tabularx}{\linewidth}{@{}P{4.4cm}Y@{}}
-\toprule Hạng mục & Hiện trạng tại ngày 20/12/2026\\\midrule
+\toprule \textbf{Hạng mục} & \textbf{Hiện trạng tại ngày 20/12/2026}\\\midrule
 Tên sản phẩm & BSR05 VietMeeting ASR, nguyên mẫu chép lời tiếng Việt.\\
-Phiên bản & v3, mã nguồn BSR05 tại phiên bản \texttt{52d1737}.\\
+Phiên bản & v3, mã nguồn BSR05 \emph{52d1737}, thử ngày 20/12/2026.\\
 Đã hoàn thành & Đọc và lọc âm thanh, chia tập, học BPE, huấn luyện ngắn, khôi phục trạng thái, giải mã và xuất TXT/JSON.\\
-Đang phát triển & Đánh giá đủ ba miền và giọng Quảng Ngãi, xử lý lời chồng lấn, đánh giá với người lập biên bản.\\
+Đang phát triển hoặc chưa có & Đánh giá đủ ba miền và giọng Quảng Ngãi, xử lý lời chồng lấn, đánh giá với người lập biên bản.\\
 Điều kiện vận hành & Máy thử dùng WSL2, Ubuntu 24.04, Python 3.12.3, PyTorch 2.5.1, CUDA 12.4 và RTX 3050 Laptop.\\
-Minh chứng & Sơ đồ hoạt động ở Hình 1, số liệu đo dưới đây và nhật ký rút gọn trong Phụ lục B.\\
+Minh chứng & Sơ đồ hoạt động ở Hình 1 và kết quả đo trong Phụ lục B, C.\\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-\subsection{Mức độ hoàn thiện và kết quả thử nghiệm}
-\begin{center}\small
-\begin{tabularx}{\linewidth}{@{}P{2.65cm}YYP{2.1cm}@{}}
-\toprule Phép thử & Phương pháp và điều kiện & Kết quả quan sát & Minh chứng\\\midrule
+\subsection{Mức độ hoàn thiện và kết quả thử nghiệm/kiểm chứng}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}P{2.8cm}YYP{2.4cm}@{}}
+\toprule \textbf{Phép thử} & \textbf{Phương pháp và điều kiện} & \textbf{Kết quả quan sát} & \textbf{Minh chứng}\\\midrule
 Nhập ViMD & Lọc theo độ dài, kiểm tra người nói ở ba tập. & Giữ 127/146 đoạn, 78 mã người nói riêng biệt. & Bảng~\ref{tab:split}\\
 Bộ giải mã & Tệp WAV tổng hợp dài 30,8 giây qua hai cửa sổ. & Ghi được TXT và JSON có thời gian cấp đoạn. & Báo cáo kiểm thử cục bộ\\
 GPU cục bộ & Tám đoạn ViMD, một đoạn mỗi lô. Bỏ hai lô khởi động. & 46,77 giây âm thanh mỗi giây xử lý trên sáu lô sau. & Phụ lục B\\
-Kaggle v2 & Tín hiệu tổng hợp, một Tesla T4 huấn luyện. & 12 bước cập nhật, nạp lại và giải mã ba đoạn. & Phụ lục B\\
-Khôi phục v3 & Mỗi tập một đoạn ViMD, lưu và nạp sang thư mục mới. & Tiếp tục được đến bước 3. WER phát triển 100\%. & Phụ lục B\\
+Kaggle v2 & Huấn luyện trên một T4 với tín hiệu tổng hợp. & 12 bước cập nhật, nạp lại và giải mã ba đoạn. & Phụ lục B\\
+Khôi phục v3 & Mỗi tập một đoạn ViMD, lưu và nạp sang thư mục mới. & Tiếp tục được đến bước 3. WER trên tập phát triển là 100\%. & Phụ lục B\\
+Lỗi phủ định & Chấm hai câu giả lập cùng tỷ lệ lỗi 12,5\%. & Phát hiện câu thiếu cụm “chưa xác nhận”. & Phụ lục C\\
 \bottomrule
 \end{tabularx}\end{center}
 
-Các phép thử sử dụng dữ liệu, cấu hình lô và phần cứng khác nhau. Tốc độ huấn luyện trên các mẫu ngắn không cho biết thời gian cần để tạo và hiệu đính một bản chép lời hoàn chỉnh.
+\muc{Giới hạn}Tốc độ huấn luyện và tốc độ chép lời là hai phép đo khác nhau. Phụ lục C báo cáo riêng thời gian giải mã và lỗi trên một đoạn ViMD.
 
 \clearpage
 \subsection{Khả năng đáp ứng nhu cầu và ứng dụng thực tế}
-Ba tập trong Bảng~\ref{tab:split} không có mã người nói trùng nhau. Trong phép thử riêng trên máy cục bộ với một đoạn cho mỗi tập, mô hình đã lưu trạng thái sau bước cập nhật thứ nhất, nạp lại để chạy bước thứ hai và tiếp tục đến bước thứ ba trong thư mục mới. WER trên đoạn phát triển duy nhất là 100\% ở cả ba bước. Phép thử này xác nhận khả năng tiếp tục huấn luyện, còn một đoạn phát triển không đủ để ước lượng sai số của mô hình.
+Phiên bản hiện tại đọc được tệp âm thanh, giải mã và xuất bản chép có mốc thời gian. Trên một đoạn kiểm thử nội bộ dài 5,75 giây, mô hình được chọn sau phép thử khôi phục mắc 23 lỗi trên 23 âm tiết tham chiếu. Với kết quả này, nhóm chưa có cơ sở đề xuất dùng bản chép để lập biên bản tại BSR. Kết quả chi tiết ở Phụ lục C.
 
 Mẫu hiện có chỉ gồm các đoạn mang nhãn Quảng Bình. Vì vậy, chưa thể tính chênh lệch ba miền hoặc xác định tác động của việc cân bằng dữ liệu đối với giọng Quảng Ngãi. Khi có tập kiểm thử cuộc họp, cần đối chiếu sai số theo nhóm giọng với khoảng cách micro và điều kiện tiếng ồn để tránh quy mọi khác biệt cho phát âm.
 
-\muc{Thử nghiệm còn thiếu}Bảng dưới đây ghi nhận các hạng mục chưa có kết quả trong bộ minh chứng. Mỗi hạng mục gắn với một phép đo dự kiến để có thể đánh giá lại khi có dữ liệu phù hợp.
+\muc{Thử nghiệm còn thiếu}Các phép đo dưới đây cần dữ liệu mới và bản tham chiếu đã qua kiểm tra độc lập.
 
-\begin{center}\small
+\begin{center}
 \begin{tabularx}{\linewidth}{@{}P{4cm}P{3.2cm}Y@{}}
-\toprule Nhu cầu & Trạng thái & Cách kiểm chứng dự kiến\\\midrule
-Nhận dạng giọng Quảng Ngãi & Chưa thực hiện & Chấm trên người nói chưa gặp khi huấn luyện. Báo WER, CER, số người và thời lượng.\\
+\toprule \textbf{Nhu cầu} & \textbf{Trạng thái} & \textbf{Cách kiểm chứng dự kiến}\\\midrule
+Nhận dạng giọng Quảng Ngãi & Chưa thực hiện & Chấm trên người nói ngoài tập huấn luyện. Báo WER, CER, số người và thời lượng.\\
 So sánh ba miền & Chưa thực hiện & So sánh E0--E3, tính trung bình và khoảng cách giữa các miền trên cùng tập.\\
-Bảo toàn nội dung quan trọng & Chưa thực hiện & Gắn nhãn cụm từ và nghe lại các trường hợp nhận sai hoặc bỏ sót.\\
+Lỗi nội dung trên bản ghi họp & Chưa thực hiện & Gắn nhãn cụm từ và nghe lại các trường hợp nhận sai hoặc bỏ sót.\\
+Cuộc họp mô phỏng & Chưa thực hiện & Thu 12 buổi, so sánh micro gần và xa, ghi riêng các đoạn chồng giọng.\\
 Vận hành tại BSR & Chưa thực hiện & Thử tại chỗ khi có phê duyệt, đo thời gian hiệu đính và kiểm tra quyền truy cập.\\
 \bottomrule
 \end{tabularx}\end{center}
 
-\subsection{Đơn vị, đối tác và cố vấn hỗ trợ}
+\subsection{Đơn vị/đối tác/cố vấn hỗ trợ (nếu có)}
 Chưa có thông tin xác nhận về đơn vị thử nghiệm, đối tác hoặc cố vấn được phép công bố trong hồ sơ. Các công trình, phần mềm và bộ dữ liệu công khai được ghi nhận trong tài liệu tham khảo.
 
 \muc{Kết luận}Nghiên cứu đã xác lập cách kiểm tra đồng thời sai số theo giọng và lỗi làm thay đổi nội dung biên bản. Bước kiểm chứng tiếp theo là so sánh E0 với E1 trên cùng các cuộc họp có người nói giọng Quảng Ngãi, sau đó đánh giá tác động riêng của tăng cường âm thanh và nhiệm vụ dự đoán vùng giọng.

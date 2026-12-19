@@ -1,34 +1,35 @@
-\muc{Tài nguyên phục vụ tái lập}Bản triển khai sử dụng các thành phần của \href{https://github.com/k2-fsa/icefall/tree/bd32d395254517c309a018aab07fcef529167980/egs/librispeech/ASR/zipformer}{Icefall, công thức Zipformer cho LibriSpeech} tại phiên bản \texttt{bd32d3952545}, cùng PyTorch, torchaudio, k2 và SentencePiece. Bộ dữ liệu \href{https://huggingface.co/datasets/nguyendv02/ViMD_Dataset/tree/3a5b30157034e7eadd5c75fae1a820c6f9383398}{ViMD trên Hugging Face} được cố định ở phiên bản \texttt{3a5b30157034}. Giấy phép ghi trong danh mục dữ liệu là CC BY-NC-ND 4.0. Các phép thử được thực hiện trong phạm vi nghiên cứu.
+\muc{Tài nguyên phục vụ tái lập}Bản triển khai sử dụng các thành phần của \href{https://github.com/k2-fsa/icefall/tree/bd32d395254517c309a018aab07fcef529167980/egs/librispeech/ASR/zipformer}{Icefall, công thức Zipformer cho LibriSpeech} tại phiên bản \emph{bd32d3952545}, cùng PyTorch, torchaudio, k2 và SentencePiece. Bộ dữ liệu \href{https://huggingface.co/datasets/nguyendv02/ViMD_Dataset/tree/3a5b30157034e7eadd5c75fae1a820c6f9383398}{ViMD trên Hugging Face} được cố định ở phiên bản \emph{3a5b30157034}. Giấy phép ghi trong danh mục dữ liệu là CC BY-NC-ND 4.0. Các phép thử được thực hiện trong phạm vi nghiên cứu.
 
 \muc{Nguồn số liệu nội bộ}Các bảng sử dụng kết quả do dự án BSR05 ghi lại trên máy phát triển và trong lần thử Kaggle v2. Mốc thời gian tính theo giờ Việt Nam.
 
-\begin{center}\small
+\begin{center}
 \begin{tabularx}{\linewidth}{@{}P{2.6cm}P{5.1cm}Y@{}}
-\toprule Ngày & Tệp nguồn & Phạm vi số liệu\\\midrule
-19/12/2026 & \texttt{smoke.md} & Kiểm thử phần mềm, lọc dữ liệu và giải mã tệp dài.\\
-19/12/2026 & \texttt{hardware-probe.json} & Tốc độ cập nhật và bộ nhớ sử dụng trên GPU cục bộ.\\
-19/12/2026 & \texttt{smoke.json}, \texttt{runtime.json} & Phiên Kaggle v2 sử dụng tín hiệu tổng hợp.\\
-20/12/2026 & \texttt{vimd.json} & Số đoạn, thời lượng và số người nói của ba tập nội bộ.\\
-20/12/2026 & \texttt{kaggle-v3-check.log} & Thử khôi phục v3 trên máy cục bộ, độc lập với phiên Kaggle.\\
+\toprule \textbf{Ngày} & \textbf{Tệp nguồn} & \textbf{Phạm vi số liệu}\\\midrule
+19/12/2026 & \emph{smoke.md} & Kiểm thử phần mềm, lọc dữ liệu và giải mã tệp dài.\\
+19/12/2026 & \emph{hardware-probe.json} & Tốc độ cập nhật và bộ nhớ sử dụng trên GPU cục bộ.\\
+19/12/2026 & \emph{smoke.json}, \emph{runtime.json} & Phiên Kaggle v2 sử dụng tín hiệu tổng hợp.\\
+20/12/2026 & \emph{vimd.json} & Số đoạn, thời lượng và số người nói của ba tập nội bộ.\\
+20/12/2026 & \emph{kaggle-v3-check.log} & Thử khôi phục v3 trên máy cục bộ, độc lập với phiên Kaggle.\\
+20/12/2026 & \emph{internal-test.json} & Giải mã một đoạn giọng Quảng Bình sau phép thử khôi phục.\\
 \bottomrule
 \end{tabularx}\end{center}
 
 \muc{Hồ sơ cuộc thi}Bố cục và nội dung cam kết dựa trên \href{https://docs.google.com/document/d/1Wwg9MHTDlIxhxiyvCGrcBTyt9bG1coEJ/edit}{Phụ lục 2 của GREENOVA Challenge 2027}. Dữ liệu công khai được dẫn nguồn để người đọc đối chiếu. Hồ sơ không chứa tệp âm thanh gốc hoặc thông tin nhận dạng người tham gia.
 
 \phuluc{Phụ lục A. Quy trình đánh giá dự kiến}
-Sau chuẩn hóa văn bản, chúng tôi tính tỷ lệ lỗi (WER) trên đơn vị phân tách bằng khoảng trắng, xấp xỉ âm tiết tiếng Việt. Với $S$, $D$, $I$ lần lượt là số phép thay thế, xóa, chèn và $N$ là số đơn vị trong bản tham chiếu, tỷ lệ lỗi được tính bằng
-\begin{equation}
-  \mathrm{WER} = 100\,\frac{S+D+I}{N}\,\%.
-\end{equation}
+Sau chuẩn hóa văn bản, chúng tôi tính tỷ lệ lỗi (WER) trên đơn vị phân tách bằng khoảng trắng, xấp xỉ âm tiết tiếng Việt. Gọi S, D, I lần lượt là số phép thay thế, xóa và chèn. N là số đơn vị trong bản tham chiếu. Khi N lớn hơn 0, công thức tính là
+\begin{center}
+\textbf{WER = (S + D + I) / N × 100\%}
+\end{center}
 Tỷ lệ lỗi ký tự (CER) được tính sau khi bỏ khoảng trắng. Khi có đủ ba miền, chúng tôi báo cáo trung bình cộng WER của ba miền và chênh lệch giữa miền có WER cao nhất và thấp nhất theo điểm phần trăm. Giọng Quảng Ngãi được báo cáo riêng trong miền Trung. Với ít nhất bốn nhóm độc lập có mã định danh đầy đủ, chúng tôi ước lượng khoảng tin cậy 95\% bằng 1.000 lần lấy mẫu lại theo nhóm cuộc họp hoặc người nói.
 
 Với mỗi nhóm thông tin gồm tên thiết bị, số đo hoặc cụm phủ định, chúng tôi tính tỷ lệ số lần cụm tham chiếu bị thiếu hoặc sai trên tổng số lần cần nhận dạng. Các đoạn có nhiều người nói đồng thời được thống kê riêng. Khi đánh giá tốc độ, hệ số thời gian thực (RTF) bằng thời gian đọc tệp, trích đặc trưng và giải mã chia cho thời lượng bản ghi.
 
 \muc{Kế hoạch thu âm}Mỗi buổi kéo dài 20 phút với 3--5 người. Nhóm dự kiến tuyển riêng cho từng tập, có đại diện Bắc, Nam, Trung ngoài Quảng Ngãi và người tự khai giọng Quảng Ngãi. Mục tiêu ban đầu của tập kiểm thử là ít nhất bốn người khác nhau nói giọng Quảng Ngãi. Cần tăng số người nếu khoảng tin cậy còn rộng.
 
-\begin{center}\small
+\begin{center}
 \begin{tabularx}{\linewidth}{@{}P{2.8cm}P{2.1cm}P{2.1cm}Y@{}}
-\toprule Tập & Buổi & Số phút & Nội dung mô phỏng\\\midrule
+\toprule \textbf{Tập} & \textbf{Buổi} & \textbf{Số phút} & \textbf{Nội dung mô phỏng}\\\midrule
 Huấn luyện & 01--06 & 120 & Giao ca, bàn giao sổ, đổi lịch, đính chính số đo, phủ định và thảo luận tự do.\\
 Phát triển & 07--08 & 40 & Đối chiếu mã thiết bị, chốt người phụ trách và thời hạn.\\
 Kiểm thử & 09--12 & 80 & Kiểm kê, sắp thứ tự công việc, sửa nhầm đơn vị và tranh luận về lịch trực.\\
@@ -38,11 +39,11 @@ Kiểm thử & 09--12 & 80 & Kiểm kê, sắp thứ tự công việc, sửa nh
 \muc{Kiểm soát chất lượng}Tình huống sử dụng mã thiết bị và số liệu giả định. Mỗi lượt lời có thời điểm bắt đầu, kết thúc và cờ chồng giọng. Người thứ hai nghe lại toàn bộ tập kiểm thử. Nhóm quản lý dữ liệu lưu riêng phiếu đồng ý và bảng nối mã giả với danh tính, giới hạn quyền truy cập theo vai trò.
 
 \phuluc{Phụ lục B. Minh chứng thử nghiệm kỹ thuật}
-\muc{B1. Tốc độ huấn luyện trên máy phát triển}Phép đo ngày 19/12/2026 dùng tám đoạn ViMD dài từ 10,49 đến 20,15 giây, mỗi lô một đoạn. Sau hai lô khởi động, sáu lô còn lại gồm 101,36 giây âm thanh. Thời gian xử lý xấp xỉ 2,17 giây, có đồng bộ CUDA. Phép đo gồm đọc FLAC, trích đặc trưng, tính hàm mất mát, lan truyền ngược và cập nhật AdamW.
+\muc{B1. Tốc độ huấn luyện trên máy phát triển}Phép đo ngày 19/12/2026 dùng tám đoạn ViMD dài từ 10,49 đến 20,15 giây, mỗi lô một đoạn. Sau hai lô khởi động, sáu lô còn lại gồm 101,36 giây âm thanh. Thời gian huấn luyện xấp xỉ 2,17 giây, có đồng bộ CUDA. Phép đo gồm đọc FLAC, trích đặc trưng, tính hàm mất mát, lan truyền ngược và cập nhật AdamW.
 
-\begin{center}\small
+\begin{center}
 \begin{tabularx}{\linewidth}{@{}YP{4cm}P{4cm}@{}}
-\toprule Đặc tính & Máy phát triển & Kaggle v2\\\midrule
+\toprule \textbf{Đặc tính} & \textbf{Máy phát triển} & \textbf{Kaggle v2}\\\midrule
 Thiết bị huấn luyện & RTX 3050 Laptop & Một Tesla T4\\
 Tín hiệu & Lời nói ViMD & Tổng hợp\\
 Số bước sau khởi động & 6 & 10\\
@@ -56,15 +57,45 @@ Hai cột mô tả hai điều kiện thử khác nhau nên không dùng để x
 
 \muc{B2. Khôi phục trạng thái v3 trên máy cục bộ}Phép kiểm tra ngày 20/12/2026 dùng một đoạn ngắn của mỗi tập trong Bảng~\ref{tab:split}. Mỗi vòng có đúng một bước cập nhật. Sau vòng thứ hai, chương trình sao chép trạng thái sang thư mục mới, đối chiếu mã băm rồi tiếp tục huấn luyện.
 
-\begin{center}\small
+\begin{center}
 \begin{tabularx}{\linewidth}{@{}cYrr@{}}
-\toprule Bước & Điểm bắt đầu & Hàm mất mát & WER phát triển\\\midrule
+\toprule \textbf{Bước} & \textbf{Điểm bắt đầu} & \textbf{Hàm mất mát} & \textbf{WER phát triển}\\\midrule
 1 & Khởi tạo ngẫu nhiên & 659,429 & 100\%\\
 2 & Nạp lại sau bước 1 & 659,858 & 100\%\\
 3 & Nạp trong thư mục mới & 663,934 & 100\%\\
 \bottomrule
 \end{tabularx}\end{center}
 
-Dòng cuối nhật ký là \texttt{V3\_HANDOFF\_OK 3}. Số bước tăng qua mỗi lần nạp và chương trình giải mã được tệp kiểm tra. Trọng số các thành phần của hàm mất mát thay đổi trong giai đoạn khởi động nên ba giá trị trên không đủ để kết luận mô hình hội tụ.
+Dòng cuối nhật ký là \emph{V3\_HANDOFF\_OK 3}. Số bước tăng qua mỗi lần nạp và chương trình giải mã được tệp kiểm tra. Trọng số các thành phần của hàm mất mát thay đổi trong giai đoạn khởi động nên ba giá trị trên không đủ để kết luận mô hình hội tụ.
 
 \muc{B3. Phạm vi minh chứng}Hồ sơ chưa sử dụng kết quả từ phiên Kaggle v3. Các mức lô 60, 120 và 240 giây âm thanh cùng phép so sánh một và hai GPU là cấu hình thử dự kiến.
+
+
+\phuluc{Phụ lục C. Kiểm chứng đầu ra của nguyên mẫu}
+\muc{C1. Nhận dạng một đoạn nói thật}Ngày 20/12/2026, nhóm giải mã bằng bộ trọng số tốt nhất trên tập phát triển sau phép thử khôi phục v3. Mỗi tập chỉ có một đoạn được chọn từ Bảng~\ref{tab:split}. Kết quả dưới đây được trích từ \emph{internal-test.json} của lần chạy tiếp trong thư mục mới. Đây là phép thử kỹ thuật trên một người nói giọng Quảng Bình.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}P{5.4cm}Y@{}}
+\toprule \textbf{Đại lượng} & \textbf{Số đo trên đoạn kiểm thử}\\\midrule
+Thiết bị và đầu vào & RTX 3050 Laptop, một đoạn dài 5,749 giây.\\
+Thời gian giải mã & Khoảng 0,088 giây, tính từ RTF 0,01531 nhân với thời lượng đoạn.\\
+Lỗi theo âm tiết & 11 thay thế, 12 xóa, 0 chèn. WER bằng 100\%.\\
+Lỗi theo ký tự & 114 phép sửa trên 71 ký tự tham chiếu sau khi bỏ khoảng trắng. CER = 160,56\%.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Thời gian đo gồm đọc tệp, trích đặc trưng và giải mã sau khi đã nạp mô hình. Tỷ lệ lỗi ký tự có thể vượt 100\% khi số phép sửa, kể cả chèn, lớn hơn chiều dài bản tham chiếu. Một đoạn ngắn không đủ để ước lượng độ chính xác hay tốc độ xử lý cả cuộc họp.
+
+\muc{C2. Phân biệt lỗi làm mất ý phủ định}Ngày 20/12/2026, nhóm chạy hàm \emph{scores} của phiên bản \emph{52d1737} trên hai bản chép giả lập. Câu tham chiếu là “Tổ chưa xác nhận lịch bảo trì bơm.” Cụm cần kiểm tra là “chưa xác nhận”. Mỗi bản chép thay đúng một trong tám âm tiết.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}YP{2cm}P{4.2cm}@{}}
+\toprule \textbf{Bản chép đưa vào bộ chấm} & \textbf{WER} & \textbf{Cụm phủ định}\\\midrule
+\textbf{Nhóm} chưa xác nhận lịch bảo trì bơm. & 12,5\% & Còn đủ cụm từ.\\
+Tổ \textbf{đã} xác nhận lịch bảo trì bơm. & 12,5\% & Thiếu 1/1 cụm.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Bộ chấm phân biệt được hai trường hợp khi có lời tham chiếu và cụm từ đã gắn nhãn. Phép thử chỉ dùng văn bản, chưa đo khả năng phát hiện tự động lỗi phủ định khi nghe cuộc họp mới.
