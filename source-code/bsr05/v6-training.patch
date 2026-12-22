@@ -1,0 +1,74 @@
+--- a/scripts/train_chunkformer.py
++++ b/scripts/train_chunkformer.py
+@@ -103,5 +103,5 @@
+     def encode(self, text):
+-        """None when the published vocabulary cannot spell the transcript."""
++        """Keep all V3 clips. Explicit unknown token for unrepresentable pieces."""
+         pieces = self.sp.encode(" ".join(text.replace("-", " ").split()), out_type=str)
+-        return None if any(p not in self.ids for p in pieces) else [self.ids[p] for p in pieces]
++        return [self.ids.get(p, self.ids["<unk>"]) for p in pieces]
+
+@@ -350,7 +350,7 @@
+             ):
+                 best = value
+                 report.update(best_epoch=at, best_score=value, default_model="v6" if ok else "base")
+-                export(model, source, out / "chunkformer-v6")
++                export(model, source, out / "chunkformer-v6", half=False)
+                 write(out / "hypotheses.json", dict(refs=refs, base=json.loads((out / "hypotheses.json").read_text(encoding="utf8"))["base"], best=texts))
+             if value < low:
+                 low, low_at = value, at
+@@ -406,6 +406,7 @@
+     out = Path("/kaggle/working")
+     cfg = json.loads(Path(CONFIG).read_text())
+     torch.set_num_threads(2)
++    torch.manual_seed(SEED)
+     preflight()
+     source = fetch_model(cfg, Path("weights/chunkformer"))
+     model, tok = load_model(source).cuda(), Tokenizer(source)
+@@ -413,7 +414,11 @@
+     rows, dev, _, stats = prepare(out, cfg=data)
+     if stats["valid"]["manifest_sha256"] != cfg["validation_hash"]:
+         raise RuntimeError("V3 validation changed")
++    if stats["train"]["manifest_sha256"] != "baa3d8f98f3aaba51dfceb0ead090d49f5f98fcce0ec79ea0df1163e2c7de95d":
++        raise RuntimeError("V3 train manifest changed")
+     pool = valid_pool(data)
++    if len(pool) != 438 or len(rows) != 2603:
++        raise RuntimeError("Unexpected split size")
+     audit_splits(rows, pool)
+     if not {r["fingerprint"] for r in dev} <= {r["fingerprint"] for r in pool}:
+         raise RuntimeError("Validation pool lost the V3 clips")
+@@ -422,8 +427,11 @@
+         r["ids"] = tok.encode(r["text_norm"])
+         if r["ids"]:
+             usable.append(r)
++    assert len(usable) == len(rows)
+     info = dict(
+         train_clips=len(usable),
++        unknown_clips=sum(tok.ids["<unk>"] in r["ids"] for r in usable),
++        unknown_tokens=sum(r["ids"].count(tok.ids["<unk>"]) for r in usable),
+         train_hours=sum(r["duration"] for r in usable) / 3600,
+         dropped_unspellable=len(rows) - len(usable),
+         valid_clips=len(pool),
+--- a/scripts/fit_data.py
++++ b/scripts/fit_data.py
+@@ -23,6 +23,10 @@
+     assert path.startswith(("data/train-", "data/valid-"))
+     url = f"https://huggingface.co/datasets/{repo}/resolve/{revision}/{path}"
+     local = Path(path)
++    if local.is_file() and local.stat().st_size == size:
++        with local.open("rb") as f:
++            if hashlib.file_digest(f, "sha256").hexdigest() == sha:
++                return local
+     for attempt in range(4):
+         try:
+             h = hashlib.sha256()
+@@ -112,7 +116,8 @@
+                 else:
+                     dev.append(r)
+         finally:
+-            f.unlink(missing_ok=True)
++            if split == "train":
++                f.unlink(missing_ok=True)
+         print(
+             "SHARD", f.name, len(train), len(dev), round(duration / 3600, 2), flush=True
+         )

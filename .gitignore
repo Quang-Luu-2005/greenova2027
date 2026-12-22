@@ -11,6 +11,24 @@
 !/dataset/*/
 !/dataset/README.md
 
+# Keep private recordings, reading scripts and transcript exports off GitHub.
+/dataset/greenova/
+/docs/bsr05/kich-ban-thu-am.md
+/source-code/bsr05/Sua-loi-chep.cmd
+/source-code/bsr05/package_m001_reserve.py
+*.m4a
+*.mp3
+*.ogg
+*.opus
+*.webm
+*.zip
+*.jsonl
+**/nghe-lai.html
+**/nghe-ket-qua.html
+**/transcripts.csv
+**/segments.json
+**/hypotheses.json
+
 # Local training artifacts and secrets
 *.pt
 *.pth

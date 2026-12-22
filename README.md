@@ -1,6 +1,27 @@
 # Greenova 2027
 
-**BSR05 · Bảng B · Sản phẩm hiện hữu / Prototype** — [Ràng buộc, thang điểm và hồ sơ dự thi](docs/bsr05/rang-buoc-bang-b.md) · [Bản thuyết minh](docs/bsr05/main.pdf)
+**BSR05 · Bảng B · Sản phẩm hiện hữu / Prototype** — [Phạm vi bài toán và kịch bản kiểm thử](docs/bsr05/pham-vi-bai-toan.md) · [Ràng buộc, thang điểm và hồ sơ dự thi](docs/bsr05/rang-buoc-bang-b.md) · [Bản thuyết minh](docs/bsr05/main.pdf)
+
+Nhóm phát triển công cụ chép lời ngoại tuyến cho cuộc họp trực tiếp thu bằng một micrô chung. Thư ký có thể nghe lại từng đoạn theo mốc thời gian để kiểm tra số liệu, mã thiết bị và từ phủ định trước khi lập biên bản.
+
+## Kết quả thử nghiệm ngày 22/12/2026
+
+Trên **438 đoạn ViMD của 344 người nói**, V6 giảm 615 lỗi từ so với V4. Bảng dưới ghi tỷ lệ lỗi từ (WER) trên tập dùng để chọn mô hình. WER càng thấp càng tốt.
+
+| Nhóm | Số mẫu | V4 | V6 |
+| --- | ---: | ---: | ---: |
+| Toàn bộ đơn thoại | 438 | 12,43% | 10,08% |
+| Bắc | 169 | 8,74% | 7,85% |
+| Trung | 155 | 18,30% | 13,09% |
+| Nam | 114 | 9,98% | 9,36% |
+| Quảng Ngãi, thuộc nhóm Trung | 22 | 19,35% | 12,77% |
+| Đổi lượt mô phỏng | 20 cặp | 16,46% | 14,20% |
+
+Nhóm **giữ V4 làm mốc** vì số lỗi từ khóa phủ định tăng từ 21 lên 23 và lỗi số tăng từ 138 lên 141 khi cộng hai phép thử. Các cặp đổi lượt dùng lại câu trong tập đơn thoại. Nhóm cần đánh giá thêm trên hội thoại thực tế, nhất là lời tự sửa và lời nói chồng nhau.
+
+[Phân tích V6 và giới hạn phép đo](result/bsr05/v6/README.md) · [13 lần đánh giá trong quá trình học](result/bsr05/v6/epochs.csv) · [So sánh ChunkFormer gốc](result/bsr05/chunkformer/README.md) · [Thử ghép V3 và V4](result/bsr05/v5a/README.md)
+
+**Bộ kiểm thử nội bộ** gồm 18 bài đọc, chia thành 56 đoạn đã đối chiếu lời, tổng thời lượng gần 3 phút 24 giây. Nhóm giữ riêng người đọc và buổi thu này để kiểm thử. Các số đo trên chỉ dùng ViMD. Bản ghi, kịch bản đọc, lời chép và trọng số được lưu riêng.
 
 ## Bảng theo dõi dự án
 
