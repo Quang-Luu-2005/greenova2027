@@ -46,6 +46,8 @@
 /demo/**/source
 
 # Local training artifacts and secrets
+/.cache/
+/data/
 /runs/
 /demo/models/
 /.playwright-mcp/
