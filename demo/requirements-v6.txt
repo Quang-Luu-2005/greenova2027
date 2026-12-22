@@ -1,0 +1,10 @@
+# Inference dependencies for ChunkFormer 1.2.2, installed after requirements.txt.
+torchaudio==2.7.1
+transformers==5.16.1
+PyYAML
+pandas
+jiwer
+colorama
+pydub
+sentencepiece
+Pillow

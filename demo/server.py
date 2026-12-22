@@ -29,6 +29,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 import minutes
+import recognizers
 import rewrite
 
 DATA = Path(os.environ.get("BSR_WEB_DATA", Path.home() / ".greenova-demo" / "meetings"))
@@ -37,6 +38,7 @@ TEXT = {"title", "place", "chair", "secretary", "attendees"}
 lock = threading.RLock()
 meetings = {}
 jobs = queue.Queue()
+LEGACY = "base"
 
 
 def folder(mid):
@@ -98,12 +100,14 @@ def process(m, engine, model):
         m["names"] = {str(i): f"Người nói {i + 1}" for i in range(max(1, m["speakers"]))}
         if m["speakers"] != 1:
             m["notice"] = "Các đoạn đang gán cho Người nói 1. Hãy nghe lại và chọn người nói cho từng đoạn."
+        if m["model"] == "v6":
+            m["notice"] = (m["notice"] + " V6 ước lượng mốc từng từ. Hãy nghe lại số liệu, mã thiết bị và từ phủ định.").strip()
         m.update(status="ready", progress=1.0, stage="", partial="")
         save(m)
 
 
 def worker():
-    engine = model = None
+    engine = model = loaded = None
     while True:
         mid = jobs.get()
         m = meetings.get(mid)
@@ -111,10 +115,16 @@ def worker():
             continue
         try:
             m.update(status="working", stage="load", progress=0.0, partial="")
-            if model is None:
+            name = m["model"]
+            if loaded != name:
                 import engine
 
-                model = engine.load()
+                if model is not None:
+                    # Free the previous model before allocating the next on small GPUs.
+                    model = loaded = None
+                    engine.release()
+                model = engine.load(name)
+                loaded = name
             m["stage"] = "audio"
             process(m, engine, model)
             engine.release()
@@ -142,6 +152,7 @@ def restore():
             if (not re.fullmatch(r"[a-f0-9]{32}", m["id"])
                     or m["id"] != path.parent.name or path.parent.is_symlink()):
                 continue
+            m.setdefault("model", LEGACY)
             meetings[m["id"]] = m
         except (ValueError, KeyError):
             print("Skipped unreadable", path, flush=True)
@@ -176,9 +187,14 @@ def clean(v, size=300):
     return re.sub(r"[\x00-\x1f\x7f]+", " ", str(v or "")).strip()[:size]
 
 
+@app.get("/api/models")
+def models():
+    return recognizers.available(include_base=LEGACY == "base")
+
+
 @app.get("/api/meetings")
 def index():
-    keys = ("id", "title", "date", "status", "duration")
+    keys = ("id", "title", "date", "status", "duration", "model")
     rows = sorted(meetings.values(), key=lambda m: m["date"], reverse=True)
     return [{k: m[k] for k in keys} for m in rows]
 
@@ -192,10 +208,16 @@ async def create(request: Request):
         raise HTTPException(400, "Số người nói không hợp lệ.")
     if not 0 <= speakers <= 20:
         raise HTTPException(400, "Số người nói từ 1 đến 20.")
+    options = models()
+    if not options:
+        raise HTTPException(503, "Chưa cài mô hình nhận dạng.")
+    name = body.get("model", options[0])
+    if name not in options:
+        raise HTTPException(400, "Mô hình đã chọn không có trên máy.")
     now = datetime.now()
     m = dict(id=uuid.uuid4().hex, status="receiving", stage="", progress=0.0)
     m.update(title=clean(body.get("title")) or f"Cuộc họp {now:%d/%m/%Y %H:%M}")
-    m.update(date=now.isoformat(timespec="minutes"), speakers=speakers, duration=0)
+    m.update(model=name, date=now.isoformat(timespec="minutes"), speakers=speakers, duration=0)
     m.update(source=clean(body.get("source")), place="", chair="", secretary="")
     m.update(attendees="", names={}, blocks=[], error="", notice="", partial="")
     folder(m["id"]).mkdir(parents=True)

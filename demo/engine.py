@@ -1,8 +1,15 @@
-"""Vietnamese transcription on this computer using public Whisper weights."""
+"""Local Vietnamese transcription with Whisper or ChunkFormer V6."""
 
 import subprocess
 import numpy as np
-from imageio_ffmpeg import get_ffmpeg_exe
+
+import recognizers
+
+try:
+    from imageio_ffmpeg import get_ffmpeg_exe
+except ImportError:
+    def get_ffmpeg_exe():
+        return "ffmpeg"
 
 SR = 16000
 # Real recording containers only. Playlists could make ffmpeg open other files.
@@ -21,15 +28,30 @@ def decode(src, dst):
         raise ValueError("Không đọc được âm thanh trong tệp này.")
 
 
-def load():
+def load_base():
     import torch
     import whisper
 
-    torch.set_num_threads(min(4, torch.get_num_threads()))
     try:
         return whisper.load_model("base").eval()
     except (OSError, RuntimeError) as exc:
         raise ValueError("Không mở được Whisper base. Kiểm tra kết nối khi tải lần đầu và dung lượng trống.") from exc
+
+
+def load(name):
+    import torch
+
+    torch.set_num_threads(min(4, torch.get_num_threads()))
+    try:
+        if name == "v6":
+            return recognizers.ChunkFormerV6()
+        if name == "v4":
+            return recognizers.load_v4()
+        if name == "base":
+            return load_base()
+    except (ImportError, OSError) as exc:
+        raise ValueError(f"Không mở được {name.upper()}. Kiểm tra thư viện và tệp mô hình trên máy.") from exc
+    raise ValueError("Mô hình không hợp lệ.")
 
 
 def release():
@@ -89,6 +111,8 @@ def words(model, x, depth=0):
     """Words of one window: start, end, text, confidence."""
     if len(x) < SR // 5 or not np.any(np.abs(x) > 1e-4):
         return []
+    if isinstance(model, recognizers.ChunkFormerV6):
+        return model.words(x)
     out = once(model, x, 0.0)
     if not looping(out):
         return out

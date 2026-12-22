@@ -23,11 +23,11 @@ function toast(text) {
   toast.t = setTimeout(() => toastBox.classList.remove("show"), 4500);
 }
 
-async function api(path, method = "GET", body) {
+async function api(path, method = "GET", body, endpoint = "/api/meetings") {
   const raw = body instanceof Blob;
   let r;
   try {
-    r = await fetch("/api/meetings" + path, {
+    r = await fetch(endpoint + path, {
       method,
       headers: body && !raw ? { "Content-Type": "application/json" } : {},
       body: body && !raw ? JSON.stringify(body) : body,
@@ -52,12 +52,14 @@ const clock = (s) => {
 };
 const STATUS = { receiving: "Chưa xử lý", queued: "Đang chờ", working: "Đang xử lý", failed: "Bị lỗi" };
 
+const MODEL = { v6: "V6 · ChunkFormer", v4: "V4 · Whisper Turbo", base: "Whisper base" };
+
 async function sidebar() {
   const rows = await api("").catch(() => []);
   const here = location.hash.slice(1);
   list.replaceChildren(...rows.map((m) => h("li", {},
     h("a", { href: "#" + m.id, "aria-current": m.id === here ? "page" : null }, m.title, h("br"),
-      h("small", {}, new Date(m.date).toLocaleDateString("vi-VN") + " · " + (STATUS[m.status] || clock(m.duration)))))));
+      h("small", {}, new Date(m.date).toLocaleDateString("vi-VN") + " · " + (STATUS[m.status] || clock(m.duration)) + " · " + MODEL[m.model])))));
 }
 
 /* ---------- New meeting ---------- */
@@ -70,14 +72,29 @@ async function upload(id, blob, from, done) {
   }
 }
 
-function home() {
+function home(models) {
+  if (!models.length) {
+    main.replaceChildren(h("p", { className: "new" }, "Chưa cài mô hình nhận dạng. Hãy xem hướng dẫn chạy demo."));
+    return;
+  }
+  const model = h("select", {}, models.map(value => h("option", { value }, MODEL[value])));
+  const hint = h("p", { className: "model-hint", role: "status" });
+  const explain = () => {
+    hint.textContent = {
+      v6: "V6 chạy trên máy. Nhớ nghe lại số liệu, mã thiết bị và từ phủ định.",
+      v4: "V4 là bản đối chiếu. Mỗi lần chép tạo một bản riêng để bạn so sánh.",
+      base: "Whisper base cần mạng để tải khoảng 139 MiB khi dùng lần đầu.",
+    }[model.value];
+  };
+  model.onchange = explain;
+  explain();
   const title = h("input", { placeholder: "Ví dụ: Họp giao ban phân xưởng", maxLength: 200 });
   const people = h("select", {}, h("option", { value: 0 }, "Không rõ"),
     [...Array(12)].map((_, i) => h("option", { value: i + 1 }, `${i + 1} người`)));
   const file = h("input", { type: "file", accept: "audio/*,video/*,.m4a,.amr,.wma,.opus", hidden: true, onchange: () => file.files[0] && send(file.files[0]) });
 
   const send = attempt(async (f) => {
-    const m = await api("", "POST", { title: title.value || f.name.replace(/\.[^.]+$/, ""), speakers: people.value, source: f.name });
+    const m = await api("", "POST", { title: title.value || f.name.replace(/\.[^.]+$/, ""), speakers: people.value, model: model.value, source: f.name });
     const bar = h("i"), note = h("p", {}, "Đang chép tệp vào chương trình…");
     main.replaceChildren(h("div", { className: "new" }, h("h1", {}, m.title), note, h("div", { className: "bar" }, bar)));
     await upload(m.id, f, 0, (p) => { bar.style.width = p * 100 + "%"; });
@@ -97,16 +114,17 @@ function home() {
 
   main.replaceChildren(h("div", { className: "new" },
     h("div", {}, h("h1", {}, "Cuộc họp mới"),
-      h("p", { className: "lead" }, "Whisper base chép lời trên máy. Nghe lại, sửa nội dung và chọn người nói cho từng đoạn trước khi xuất bản Word.")),
-    h("div", { className: "fields" }, h("label", {}, "Tên cuộc họp", title), h("label", {}, "Số người nói", people)),
+      h("p", { className: "lead" }, "Chép lời trên máy, nghe lại từng đoạn và kiểm tra người nói trước khi xuất biên bản Word.")),
+    h("div", { className: "fields" }, h("label", {}, "Tên cuộc họp", title), h("label", {}, "Số người nói", people),
+      h("label", {}, "Mô hình nhận dạng", model), hint),
     h("div", { className: "sources" },
       h("section", { className: "source" }, h("h2", {}, "Từ micro"),
         h("p", {}, "Chỉ ghi khi mọi người đồng ý. Âm thanh được lưu trên máy trong lúc ghi."),
-        h("button", { className: "btn primary", onclick: () => record(title.value, people.value) }, "Bắt đầu ghi âm")),
+        h("button", { className: "btn primary", onclick: () => record(title.value, people.value, model.value) }, "Bắt đầu ghi âm")),
       drop)));
 }
 
-const record = attempt(async (title, speakers) => {
+const record = attempt(async (title, speakers, model) => {
   if (recording) return;
   recording = true;
   let stream, m;
@@ -114,7 +132,7 @@ const record = attempt(async (title, speakers) => {
     if (!navigator.mediaDevices?.getUserMedia) throw new Error("Trình duyệt chỉ cho dùng micro khi mở bằng địa chỉ localhost.");
     stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true } })
       .catch((e) => { throw new Error(e.name === "NotFoundError" ? "Không tìm thấy micro nào." : "Chưa được phép dùng micro. Bấm biểu tượng bên trái thanh địa chỉ để cho phép."); });
-    m = await api("", "POST", { title, speakers, source: "Micro" });
+    m = await api("", "POST", { title, speakers, model, source: "Micro" });
   } catch (e) {
     recording = false;
     stream?.getTracks().forEach((t) => t.stop());
@@ -190,7 +208,7 @@ const record = attempt(async (title, speakers) => {
 
 /* ---------- Progress ---------- */
 
-const STAGE = { load: "Đang mở Whisper base. Lần đầu cần mạng để tải khoảng 139 MiB.", audio: "Đang đọc âm thanh", text: "Đang chép lời" };
+const STAGE = { load: "Đang mở mô hình", audio: "Đang đọc âm thanh", text: "Đang chép lời" };
 
 function waiting(m) {
   const remove = h("button", { className: "btn danger", onclick: () => removeMeeting(m) }, "Xóa cuộc họp");
@@ -205,7 +223,7 @@ function waiting(m) {
   const note = h("p", { role: "status" }), bar = h("i"), text = h("div", { className: "partial", hidden: true });
   main.replaceChildren(h("div", { className: "new" }, h("h1", {}, m.title), note, h("div", { className: "bar" }, bar), text, h("div", { className: "row" }, remove)));
   const show = () => {
-    const line = m.status === "queued" ? "Đang chờ cuộc họp trước xử lý xong" : STAGE[m.stage] || "Đang xử lý";
+    const line = m.status === "queued" ? "Đang chờ cuộc họp trước xử lý xong" : (STAGE[m.stage] || "Đang xử lý") + " · " + MODEL[m.model];
     if (note.textContent !== line) note.textContent = line;
     bar.style.width = Math.round((m.progress || 0) * 100) + "%";
     if (m.partial && text.textContent !== m.partial) {
@@ -466,7 +484,7 @@ function editor(m) {
         h("a", { className: "btn primary", href: `/api/meetings/${m.id}/docx`, onclick: (e) => { if (editing) { e.preventDefault(); toast("Lưu đoạn đang sửa trước khi tải."); } } }, "Tải biên bản Word")),
       h("article", { className: "paper" }, m.notice && h("p", { className: "notice" }, m.notice), m.blocks.map(draw)),
       h("aside", {}, review, people,
-        h("section", { className: "card" }, h("h2", {}, "Thông tin biên bản"), field("date", "Thời gian", "datetime-local"), field("place", "Địa điểm"), field("chair", "Chủ trì"), field("secretary", "Thư ký"), field("attendees", "Thành phần")),
+        h("section", { className: "card" }, h("h2", {}, "Thông tin biên bản"), h("p", {}, MODEL[m.model]), field("date", "Thời gian", "datetime-local"), field("place", "Địa điểm"), field("chair", "Chủ trì"), field("secretary", "Thư ký"), field("attendees", "Thành phần")),
         h("section", { className: "card" }, h("label", { className: "check" }, raw, "Hiện nguyên văn để đối chiếu")))),
     h("div", { className: "player" }, playBtn, h("button", { onclick: () => jump(-5), "aria-label": "Lùi 5 giây" }, "−5s"), h("button", { onclick: () => jump(5), "aria-label": "Tới 5 giây" }, "+5s"),
       h("div", { className: "track" }, track, seek), pos, speed));
@@ -480,8 +498,12 @@ async function route() {
   leave(); leave = () => {};
   const id = location.hash.slice(1);
   sidebar();
-  if (!id) return home();
   try {
+    if (!id) {
+      const models = await api("", "GET", undefined, "/api/models");
+      if (!location.hash.slice(1)) home(models);
+      return;
+    }
     const m = await api("/" + id);
     if (location.hash.slice(1) !== id) return;
     m.status === "ready" ? editor(m) : waiting(m);
