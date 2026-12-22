@@ -21,13 +21,29 @@
 *.ogg
 *.opus
 *.webm
+*.aac
+*.amr
+*.wma
+*.mp4
 *.zip
 *.jsonl
+**/data.txt
+**/data.csv
+**/recordings/
+**/meetings/
+**/bien-ban*.docx
+/*.docx
 **/nghe-lai.html
 **/nghe-ket-qua.html
 **/transcripts.csv
 **/segments.json
 **/hypotheses.json
+**/meeting.json
+**/meeting.partial
+**/runs/web/
+**/.greenova-demo/
+/demo/**/*.docx
+/demo/**/source
 
 # Local training artifacts and secrets
 *.pt
