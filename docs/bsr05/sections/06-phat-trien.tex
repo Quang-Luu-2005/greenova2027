@@ -1,22 +1,29 @@
 \phan{Phát triển, nhân rộng và ứng dụng}
 \subsection{Hướng phát triển tiếp theo}
-Ưu tiên trước mắt là xây dựng tập kiểm thử chuyên biệt cho lời nói trong cuộc họp. Tập này cần có cả trao đổi tự nhiên lẫn tình huống dễ nhầm như đọc mã gần giống nhau, thay đổi ngày và sửa lại số đo. Người đánh giá sẽ gắn nhãn từng lần đính chính để kiểm tra mô hình có giữ được lời sửa cuối cùng hay không.
-
-Phiên bản hiện tại ghép văn bản ở biên cửa sổ dựa vào chuỗi trùng nhau. Một câu lặp có chủ đích có thể bị xóa nhầm. Nhóm dự kiến soát riêng các đoạn cắt ngang câu, đối chiếu mốc thời gian với lượt nói thực và ghi lại số trường hợp mất từ hoặc lặp từ. Việc tách người nói và căn chỉnh mốc thời gian đến từng từ cần được thử riêng trước khi đưa vào chức năng tra cứu.
+\begin{enumerate}
+\item \textbf{Dữ liệu đúng bối cảnh.} Thu giọng Quảng Ngãi, buổi họp mô phỏng và các câu đọc mã thiết bị, có sự đồng ý của người tham gia.
+\item \textbf{Mô hình V7.} Bản này học từ 55,7 giờ ViMD. Khi kết hợp với V4, WER trên 1.466 đoạn là 8,14\% so với 8,42\% của bản hiện tại. Nhóm chưa đưa V7 vào ứng dụng vì kết quả trên 22 đoạn Quảng Ngãi chưa rõ ràng, 12,29\% so với 11,58\%.
+\item \textbf{Mã thiết bị.} Ghép các chữ số đọc rời thành mã và gợi ý mã gần giống từ danh mục do đơn vị cung cấp. Ứng dụng chỉ gợi ý, không tự thay, vì hai mã gần giống nhau có thể đều là thiết bị thật. Chức năng này \textbf{chưa thực hiện}.
+\item \textbf{Vận hành nhiều người dùng.} Bổ sung đăng nhập, phân quyền, mã hóa, sao lưu tự động và nhật ký truy cập.
+\end{enumerate}
 
 \subsection{Khả năng nhân rộng và điều kiện áp dụng}
-Khi chuyển sang một đơn vị khác, những yếu tố dễ thay đổi nhất là tên thiết bị, thói quen đọc mã và vị trí đặt micro. Mỗi đơn vị cần một tập kiểm tra cục bộ độc lập. Chỉ dùng dữ liệu huấn luyện để điều chỉnh mô hình và danh mục từ vựng.
+Phần chép lời, phần lưu trữ và giao diện được tách riêng, nên có thể thay mô hình hoặc cơ sở dữ liệu mà không phải viết lại toàn bộ ứng dụng.
 
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}P{3.4cm}YY@{}}
-\toprule \textbf{Phạm vi} & \textbf{Điều kiện bắt đầu} & \textbf{Căn cứ để mở rộng}\\\midrule
-Thử trong phòng mô phỏng & Người nói đồng ý, âm thanh và bản tham chiếu đã đối soát. & Có kết quả theo nhóm giọng và loại lỗi, kèm quy mô mẫu.\\
-Thử với một đơn vị & Phê duyệt quyền xử lý, máy chạy tại chỗ và đầu mối rà soát. & Có biên bản thử, số lỗi sau sửa và thời gian thao tác.\\
-Thêm phòng họp & Kiểm tra micro, tiếng vang và thuật ngữ tại địa điểm mới. & Có kết quả lặp lại trên người nói và buổi họp mới.\\
+\begin{tabularx}{\linewidth}{@{}P{3cm}YYY@{}}
+\toprule & \textbf{Bản dự thi} & \textbf{Dùng thử tại đơn vị} & \textbf{Vận hành chính thức}\\\midrule
+Máy & Máy tính xách tay, GPU 4 GB & Một máy Windows riêng có GPU & Máy chủ nội bộ, nên có GPU từ 8 GB\\
+Người dùng & Một người & Một thư ký & Nhiều thư ký qua mạng nội bộ\\
+Dữ liệu & SQLite, sao lưu thủ công & SQLite, sao lưu hằng đêm & PostgreSQL, sao lưu và thử khôi phục định kỳ\\
+Hiện trạng & Đã có & Chưa thực hiện & Chưa thực hiện\\
 \bottomrule
-\end{tabularx}\end{center}
+\end{tabularx}
+\end{center}
+
+Khi sang đơn vị khác, cần đo lại với giọng nói, tên thiết bị và phòng họp tại đó trước khi sử dụng.
 
 \subsection{Chuyển giao/thương mại hóa (nếu phù hợp)}
-Phương án dự kiến là bàn giao gói phần mềm chạy tại chỗ cùng cấu hình, tài liệu vận hành, nguồn gốc dữ liệu và bộ kiểm tra hồi quy. Đơn vị vận hành cần bố trí người quản lý phiên bản, phân quyền truy cập và xử lý yêu cầu xóa bản ghi. Chi phí duy trì gồm hạ tầng tính toán, lưu trữ và công kiểm tra dữ liệu mới.
+Đối tượng sử dụng dự kiến là BSR và các đơn vị thường xuyên lập biên bản họp kỹ thuật. Hiện chưa có đơn vị nào tiếp nhận sản phẩm. Phương án dự kiến là bàn giao phần mềm chạy tại chỗ cùng tài liệu vận hành và bộ kiểm thử. Trọng số hiện tại không thuộc gói bàn giao thương mại vì đã học từ ViMD theo giấy phép CC BY-NC-ND 4.0. Trước khi chuyển giao, nhóm cần xin phép tác giả hoặc huấn luyện lại bằng dữ liệu được phép dùng cho mục đích đó.
 
-Chưa có kết quả triển khai thương mại hoặc xác nhận tiếp nhận sản phẩm trong phạm vi hồ sơ này. Quyền sử dụng dữ liệu, trọng số và các thành phần của bên thứ ba cần được rà soát riêng trước khi chuyển giao.
+\muc{Chi phí duy trì}Các khoản cần duy trì gồm máy tính có GPU và điện năng, dung lượng lưu trữ và sao lưu, nhân lực hỗ trợ và cập nhật, cùng công đo lại khi đổi mô hình hoặc phòng họp. Ước tính bằng tiền \textbf{chưa thực hiện}, vì phụ thuộc vào số người dùng và thời gian lưu bản ghi.

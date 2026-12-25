@@ -1,60 +1,70 @@
 \phan{Mô tả giải pháp và cơ sở khoa học, công nghệ}
 \subsection{Mô tả giải pháp/sản phẩm}
-Nguyên mẫu BSR05 chạy qua dòng lệnh. Người vận hành cung cấp tệp âm thanh và một bộ trọng số đã lưu. Chương trình chia âm thanh thành các cửa sổ dài tối đa 25 giây, chồng nhau 2 giây, giải mã từng cửa sổ và ghép kết quả ở biên. Hai tệp đầu ra phục vụ các nhu cầu khác nhau. Tệp TXT cho phép đọc nhanh nội dung, còn tệp JSON giữ mốc thời gian ước lượng để tìm lại từng đoạn.
+Sản phẩm là ứng dụng web mang tên \emph{Biên bản họp}, chạy trên máy tính Windows của thư ký và mở bằng trình duyệt. Thư ký ghi âm trực tiếp hoặc chọn tệp có sẵn, sau khi xác nhận mọi người đã đồng ý ghi âm. Bản chép hiện ra với tên người nói, mốc thời gian và các chỗ tô vàng.
+
+\begin{center}
+\includegraphics[width=.94\linewidth]{images/giao-dien.png}
+\par\smallskip
+\textbf{Hình 1.} Màn hình soát lời. Nội dung cuộc họp do nhóm soạn để minh họa giao diện, không phải kết quả nhận dạng.
+\end{center}
+
+Trong Hình 1, hai mô hình nghe khác nhau ở con số “15,2” và ở chữ “chưa”, nên cả hai chỗ được tô vàng. Thư ký bấm vào từ để nghe lại, sau đó giữ nguyên, chọn cách nghe thứ hai hoặc tự sửa. Các thao tác sửa lời đều hoàn tác được và bản máy chép ban đầu luôn được giữ lại. Khi soát xong, thư ký tải tệp Word như Hình 2.
+
+\begin{center}
+\fbox{\includegraphics[width=.5\linewidth]{images/bien-ban-word.png}}
+\par\smallskip
+\textbf{Hình 2.} Biên bản Word do ứng dụng xuất từ cuộc họp minh họa, trình bày theo mẫu biên bản của Nghị định 30/2020/NĐ-CP~\cite{nd30}. Chỗ chưa nghe lại vẫn được tô vàng.
+\end{center}
 
 \subsection{Cấu trúc, quy trình hoặc cách thức hoạt động}
 \begin{center}
-
-\fbox{\parbox{.9\linewidth}{\centering
-\textbf{Chuẩn bị dữ liệu}\\
-Bản ghi và lời tham chiếu → Kiểm tra quyền và chất lượng\\
-↓\\
-Tách nhóm người nói → Cố định tập huấn luyện, phát triển, kiểm thử\\[6pt]
-\textbf{Huấn luyện}\\
-Đặc trưng log-Mel và nhãn BPE → Zipformer → CTC và RNN-T\\
-↓\\
-Đánh giá trên tập phát triển → Lưu mô hình tốt nhất và trạng thái mới nhất\\[6pt]
-\textbf{Suy luận}\\
-Âm thanh mới → Chia cửa sổ → Giải mã CTC → Ghép biên → TXT và JSON}}
+\includegraphics[width=\linewidth]{images/kien-truc.png}
 \par\smallskip
-\textbf{Hình 1.} Quy trình tạo mô hình và chép lời từ tệp âm thanh mới.
+\textbf{Hình 3.} Kiến trúc hệ thống. V6 và V4 là hai mô hình chép lời của nhóm.
 \end{center}
 
-Chương trình chọn mô hình theo sai số trung bình ba miền khi có đủ nhóm trên tập phát triển. Nếu thiếu miền, chương trình dùng sai số gộp và ghi rõ điều kiện này. Trạng thái mới nhất chứa cả bộ tối ưu, lịch tốc độ học và thông tin phục hồi để tiếp tục từ cuối một vòng huấn luyện.
+Một bản ghi đi qua năm bước.
+\begin{enumerate}
+\item \textbf{Nhận âm thanh.} Bản ghi trực tiếp được lưu xuống đĩa mỗi hai giây, nên đóng nhầm trang vẫn giữ được phần đã ghi.
+\item \textbf{Chép lời.} Âm thanh được cắt tại chỗ im nhất thành các đoạn dài tối đa 28 giây. Mô hình V6 chép trước, mô hình V4 nghe lại và bổ sung dấu câu.
+\item \textbf{Đối chiếu.} Ở chỗ hai bản chép khác nhau, cả hai mô hình cùng chấm điểm từng cách viết. Chỗ chưa chắc được tô vàng.
+\item \textbf{Chia người nói.} Mô hình Nemotron-3-Diarization~\cite{nemotron} chạy song song trên CPU và phân biệt tối đa tám người.
+\item \textbf{Soát và xuất.} Thư ký nghe lại, sửa, đánh dấu kết luận, giao việc rồi tải biên bản Word.
+\end{enumerate}
+
+Phần web và phần xử lý là hai tiến trình riêng. Nếu phần xử lý gặp sự cố, web vẫn mở và tự chạy lại công việc một lần. Dữ liệu cuộc họp nằm trong một tệp SQLite trên máy.
 
 \subsection{Tính mới, sáng tạo và điểm khác biệt}
-Đóng góp của dự án nằm ở cách kiểm tra bản chép lời theo yêu cầu BSR05. Cùng một lỗi thay thế âm tiết có thể chỉ làm thay đổi cách diễn đạt hoặc đảo ngược một kết luận. Vì vậy, bên cạnh thống kê lỗi chung, nguyên mẫu đối chiếu các cụm tham chiếu có gắn nhãn và tách riêng nhóm Quảng Ngãi trong miền Trung.
+\begin{enumerate}
+\item \textbf{Hai mô hình khác họ nghe chéo.} Hai kiểu mô hình thường sai ở những chỗ khác nhau. Trên 1.028 đoạn chưa dùng để chọn cách kết hợp, WER giảm từ 9,10\% khi chỉ dùng V6 xuống 8,18\% khi kết hợp, dù V4 đứng riêng sai tới 11,49\%.
+\item \textbf{Không để máy tự quyết những từ dễ làm đổi nghĩa.} Khi hai bản nghe khác nhau ở con số, từ phủ định hoặc chữ cái đọc rời, ứng dụng giữ bản thứ nhất, tô vàng và hiện cả hai lựa chọn. Trên 438 đoạn, quy tắc này chỉ làm WER tăng 0,03 điểm phần trăm.
+\item \textbf{Chỉ ra chỗ cần nghe lại.} Với ngưỡng hiện tại, khoảng 11,5\% số từ được tô vàng và phần này chứa khoảng 61\% số từ sai.
+\item \textbf{Công bố lỗi theo vùng giọng.} Báo cáo tách riêng ba miền, sáu nhóm giọng miền Trung và Quảng Ngãi, kèm số người nói và khoảng tin cậy.
+\end{enumerate}
 
-Chẳng hạn, khi thay “tổ” bằng “nhóm” hoặc thay “chưa” bằng “đã” trong cùng một câu tám âm tiết, tỷ lệ lỗi đều là 12,5\%. Chỉ trường hợp thứ hai làm mất cụm phủ định cần kiểm tra. Phụ lục C trình bày phép thử này trên bộ chấm điểm của nguyên mẫu. Việc giảm lỗi nhận dạng trong cuộc họp thực tế vẫn cần kiểm chứng.
+Ví dụ, trong câu tám âm tiết “Tổ chưa xác nhận lịch bảo trì bơm”, thay “tổ” bằng “nhóm” hay thay “chưa” bằng “đã” đều cho WER 12,5\%. Chỉ trường hợp thứ hai làm đảo ngược nội dung. Vì vậy nhóm đếm riêng lỗi phủ định và lỗi con số bên cạnh WER.
 
-\clearpage
 \subsection{Cơ sở khoa học, công nghệ và phương pháp}
-ViMD tập hợp 102,56 giờ lời nói, phân theo 63 tỉnh, thành tại thời điểm xây dựng bộ dữ liệu. Các tác giả khảo sát cả nhận diện phương ngữ và nhận dạng tiếng nói~\cite{vimd}. Trong nghiên cứu này, nhãn giọng phục vụ việc lấy mẫu và phân tích sai số. Khi suy luận, mô hình nhận trực tiếp âm thanh mà không yêu cầu người dùng khai báo vùng miền.
+\muc{Dữ liệu}ViMD gồm 102,56 giờ lời nói có nhãn theo 63 tỉnh, thành tại thời điểm xây dựng bộ dữ liệu~\cite{vimd}. Nhãn tỉnh được dùng để đo lỗi theo vùng. Khi sử dụng, người dùng không phải khai báo giọng.
 
-Zipformer xử lý chuỗi âm thanh ở nhiều độ phân giải thời gian để giảm chi phí tính toán tại các tầng giữa~\cite{zipformer}. Tại VLSP 2025, Hy Nguyen Thien~\cite{vlsp} huấn luyện Zipformer từ đầu với hàm mất mát kết hợp CTC và RNN-T trên khoảng 4.000 giờ tiếng Việt sau tăng cường. Chúng tôi kế thừa cách kết hợp hai mục tiêu huấn luyện này. Do khác biệt về quy mô dữ liệu và điều kiện thu âm, việc so sánh trực tiếp tỷ lệ lỗi giữa hai nghiên cứu sẽ thiếu cơ sở.
-
-\muc{Cấu hình thực nghiệm}Cấu hình cơ sở gồm bộ mã hóa Zipformer dùng chung và hai nhánh CTC, RNN-T với tổng cộng 26.355.301 tham số khởi tạo ngẫu nhiên. Đầu vào là đặc trưng log-Mel 80 chiều. Bộ mã hóa văn bản BPE học từ vựng gồm 2.048 đơn vị trên tập huấn luyện. Khi đánh giá, bộ giải mã chọn nhãn CTC có xác suất cao nhất ở mỗi khung rồi gộp nhãn lặp và loại nhãn trống.
-
-\muc{Dữ liệu kiểm tra}Chúng tôi lấy tệp có chỉ số 00066 trong 103 tệp của tập huấn luyện ViMD. Trong 146 đoạn đầu vào, 19 đoạn nằm ngoài khoảng 2--25 giây, còn lại 127 đoạn. Các đoạn có chung mã người nói, mã bản ghi hoặc dấu vân tay âm thanh được xếp cùng nhóm trước khi chia tập. Bảng~\ref{tab:split} mô tả cách chia nội bộ, độc lập với tập kiểm thử chính thức của ViMD.
+\muc{Hai mô hình chép lời}Bảng~\ref{tab:models} tóm tắt hai mô hình. V6 thuộc họ RNN-T~\cite{rnnt}, bám sát âm thanh theo thời gian. V4 thuộc họ mã hóa và giải mã của Whisper~\cite{whisper}, có khả năng viết dấu câu và tên riêng. Nhóm tinh chỉnh từ mô hình mở, không huấn luyện từ đầu.
 
 \begin{table}[htbp]
 \centering
-\caption{Mẫu giọng Quảng Bình dùng để kiểm tra quy trình}
-\label{tab:split}
+\caption{Hai mô hình chép lời trong ứng dụng}
+\label{tab:models}
 \smallskip
-\begin{tabular*}{0.92\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\begin{tabularx}{\linewidth}{@{}P{3.3cm}YY@{}}
 \toprule
-\textbf{Tập nội bộ} & \textbf{Số đoạn} & \textbf{Số người nói} & \textbf{Thời lượng (phút) }\\
-\midrule
-Huấn luyện & 97 & 57 & 25,01 \\
-Phát triển & 17 & 12 & 4,99 \\
-Kiểm thử & 13 & 9 & 3,55 \\
-\midrule
-Tổng & 127 & 78 & 33,55 \\
+ & \textbf{V6} & \textbf{V4}\\\midrule
+Mô hình gốc & ChunkFormer RNN-T Large Vie~\cite{chunkformer} & Whisper large-v3-turbo~\cite{whisper}\\
+Cách tinh chỉnh & Cập nhật 80,3 triệu tham số, giữ nguyên phần dự đoán từ & LoRA~\cite{lora} hạng 8, 409.600 tham số\\
+Dữ liệu tinh chỉnh & 12,5 giờ ViMD, 2.603 đoạn, 1.889 người nói & Khoảng 200 giờ theo cấu hình, từ ViMD và VietSpeech~\cite{vietspeech}\\
+Vai trò & Chép lần đầu, cho mốc thời gian từng từ & Nghe lại, thêm dấu câu, cùng chấm điểm\\
 \bottomrule
-\end{tabular*}
+\end{tabularx}
 \end{table}
 
-\muc{Thiết kế đối chứng}Thí nghiệm cơ sở (E0) giữ phân bố tự nhiên. E1 dành 40\% thời lượng cho dữ liệu có nhãn giọng đã xác minh, chia đều phần này cho ba miền. E2 bổ sung nhiễu và tiếng vang vào E1. E3 thêm nhiệm vụ dự đoán vùng giọng vào E2. Các phép so sánh giữ cố định cách chia tập, bộ BPE, ngân sách huấn luyện và bộ giải mã.
+\muc{Cách kết hợp}Tại mỗi chỗ khác nhau, ứng dụng lập hai câu, một câu theo V6 và một câu theo V4. Mỗi mô hình tính logarit xác suất của từng câu khi nghe cùng đoạn âm thanh. Nếu tổng mức tăng của hai mô hình nghiêng về V4 thì lấy chữ của V4, ngược lại giữ chữ của V6. Chữ đã đổi vẫn được tô vàng.
 
-Chúng tôi sẽ so sánh từng cặp E1 với E0, E2 với E1 và E3 với E2 trên cùng tập kiểm thử. Việc thay đổi từng yếu tố giúp phân biệt tác động của chiến lược lấy mẫu, điều kiện âm học và nhiệm vụ phụ. Các số đo từ dữ liệu tổng hợp chỉ được dùng để kiểm tra mã nguồn.
+\muc{Cách đánh giá}Chỉ số chính là WER, tính trên đơn vị phân tách bằng khoảng trắng. Số viết bằng chữ và bằng chữ số được quy về cùng cách viết trước khi chấm. Khoảng tin cậy 95\% được tính bằng cách lấy mẫu lại theo người nói. Phần kiểm thử chính thức của ViMD chưa được dùng. Chi tiết nằm trong Phụ lục A.

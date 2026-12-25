@@ -1,21 +1,24 @@
 \phan{Giá trị, hiệu quả và tác động}
-\muc{Giá trị với người lập biên bản}Chúng tôi muốn đo thời gian thư ký tiết kiệm được khi bắt đầu từ bản chép do phần mềm tạo. Tốc độ chạy mô hình chỉ phản ánh một phần công việc. Nếu tên thiết bị thường xuyên bị chép sai, thời gian tìm và sửa từng lỗi có thể làm mất lợi ích của việc nhận dạng tự động.
+\muc{Giá trị với người lập biên bản}Ứng dụng giảm phần gõ lại lời nói và rút gọn việc tìm đoạn cần nghe. Thư ký bắt đầu từ bản chép đã chia theo người nói, đi thẳng đến các chỗ tô vàng rồi đọc lại toàn văn một lượt. Đây là tác động dự kiến, vì thời gian tiết kiệm được phải đo trên người dùng thật.
 
-\muc{Thiết kế đo trước và sau}Mỗi người tham gia sẽ xử lý hai nhóm bản ghi có thời lượng và mức nhiễu tương đương. Với nhóm thứ nhất, người tham gia nghe và chép lại. Với nhóm thứ hai, người tham gia hiệu đính bản chép do mô hình tạo. Thứ tự được đảo giữa những người tham gia để hạn chế ảnh hưởng của việc làm quen. Mỗi người chỉ nghe một phiên bản của cùng một tình huống.
+\muc{Giá trị với đơn vị}Bản ghi và lời họp nằm trên máy của đơn vị. Lời họp có thể tìm kiếm, và mỗi việc được giao có mốc thời gian để đối chiếu với lời gốc.
 
+\muc{Kết quả đã đo và giá trị dự kiến}
 \begin{center}
-
-\begin{tabularx}{\linewidth}{@{}P{3.3cm}YP{3.2cm}@{}}
-\toprule \textbf{Chỉ số} & \textbf{Cách đo dự kiến} & \textbf{Hiện trạng}\\\midrule
-Công sức hiệu đính & Số phút thao tác cho mỗi giờ ghi âm, tính cả thời gian nghe lại. & Chưa thực hiện.\\
-Độ chính xác sau sửa & Người thứ hai đối chiếu mã thiết bị, số đo và ý phủ định với lời gốc. & Chưa thực hiện.\\
-Khác biệt vùng miền & So sánh WER theo miền và riêng Quảng Ngãi, kèm số người và số âm tiết. & Thiếu tập ba miền.\\
-Tài nguyên tính toán & Ghi thời gian xử lý và bộ nhớ đỉnh theo thiết bị, kích thước lô và loại tín hiệu. & Có phép thử ngắn ở Phần VII.\\
-Năng lượng & Đo điện năng tiêu thụ trong một phiên, quy đổi ra Wh trên mỗi giờ âm thanh. & Chưa thực hiện.\\
+\begin{tabularx}{\linewidth}{@{}P{3.4cm}YP{4.4cm}@{}}
+\toprule \textbf{Chỉ số} & \textbf{Cách đo} & \textbf{Hiện trạng}\\\midrule
+Độ chính xác chép lời & WER trên 1.466 đoạn ViMD & 8,42\%\\
+Khác biệt vùng miền & WER từng miền, kèm số người nói & Bắc 7,03\%, Trung 10,65\%, Nam 7,83\%\\
+Tốc độ xử lý & Thời gian xử lý bản ghi 12 phút & Khoảng 63 giây khi máy rảnh\\
+Công sức hiệu đính & Số phút thao tác cho mỗi giờ ghi âm & Chưa thực hiện\\
+Lỗi còn sót sau khi sửa & Người thứ hai đối chiếu số, mã thiết bị và ý phủ định & Chưa thực hiện\\
+Điện năng tiêu thụ & Wh cho mỗi giờ âm thanh & Chưa thực hiện\\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-\muc{Cách diễn giải}Với mỗi giờ âm thanh, lấy số phút chép thủ công trừ số phút hiệu đính bản do phần mềm tạo. Hiệu số âm cho thấy quy trình có hỗ trợ mất nhiều thời gian hơn. Kết quả chỉ có ý nghĩa sử dụng khi đặt cạnh số lỗi còn sót sau hiệu đính, đặc biệt là lỗi làm thay đổi trạng thái công việc.
+\muc{Thiết kế đo với thư ký}Mỗi người tham gia xử lý hai bản ghi có thời lượng và độ khó tương đương. Một bản được nghe và chép thủ công, bản kia được soát từ bản chép của máy. Thứ tự được đảo giữa những người tham gia. Nhóm báo cáo riêng từng người, kể cả trường hợp dùng công cụ mất nhiều thời gian hơn. Với 2--3 người, phép thử giúp tìm lỗi sử dụng, chưa đủ để công bố một tỷ lệ tiết kiệm.
 
-\muc{Giới hạn kết luận}Chưa có phép đo với thư ký tại BSR. Nhóm chưa quy đổi tốc độ huấn luyện thành tiền tiết kiệm, mức giảm điện năng hay lượng phát thải. Những đại lượng này cần dữ liệu sử dụng thực tế và một phương án đối chiếu xác định trước.
+\muc{An toàn, chất lượng và vận hành}Bản máy chép ban đầu luôn được giữ lại để đối chiếu với bản đã sửa. Tệp Word luôn có dòng ghi là bản nháp do máy chép, kèm số chỗ tô vàng chưa nghe lại. Trong phép thử tắt phần xử lý giữa chừng, công việc tự chạy lại đến khi xong. Vấn đề còn tồn tại là ứng dụng chưa có đăng nhập, mã hóa tệp và sao lưu tự động, nên hiện chỉ phù hợp với một người dùng trên máy được quản lý riêng.
+
+\muc{Tác động môi trường và xã hội}Ứng dụng chạy trên máy tính xách tay sẵn có và không cần máy chủ riêng. Nhóm chưa đo điện năng nên chưa quy đổi thành mức giảm phát thải. Về xã hội, việc công bố lỗi theo vùng giọng giúp nhận ra nhóm người nói đang được phục vụ kém hơn để ưu tiên cải thiện.

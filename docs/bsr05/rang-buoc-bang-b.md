@@ -38,7 +38,7 @@ Các phép đo ở cột phải do nhóm lựa chọn. Đề bài không ấn đ
 |---|---:|---|
 | Đúng chủ đề | 15 | Phần I–II nối nhu cầu lập biên bản tại BSR với chuyển đổi số trong ngành năng lượng. |
 | Tính mới và sáng tạo | 25 | Mục 3.3 đối chiếu cách đánh giá giọng địa phương và lỗi đổi nghĩa với một giải pháp có sẵn. |
-| Cơ sở khoa học và công nghệ | 10 | Mục 3.4 giải thích lựa chọn Zipformer, cách tách người nói và thiết kế thí nghiệm đối chứng. |
+| Cơ sở khoa học và công nghệ | 10 | Mục 3.4 giải thích hai mô hình V6 và V4, cách kết hợp và cách đánh giá. |
 | Mức độ hoàn thiện và kết quả thử nghiệm | 15 | Mục 7.1–7.2 ghi phiên bản chạy được, chức năng đã thử, điều kiện đo và kết quả. |
 | Tính ứng dụng và khả năng triển khai | 20 | Mục 4.1 và 7.3 nêu thiết bị cần có, độ ổn định, cách xử lý tại chỗ và giới hạn vận hành. |
 | Giá trị, tác động và tiềm năng phát triển | 10 | Phần V–VI mô tả cách đo công sức hiệu đính và điều kiện mở rộng sang phòng họp khác. |
@@ -84,9 +84,9 @@ Các phép đo ở cột phải do nhóm lựa chọn. Đề bài không ấn đ
 
 Đối chiếu với [bản thuyết minh](main.pdf) ngày 20/12/2026. Đây là công việc nội bộ để chuẩn bị hồ sơ.
 
-- [x] Đã chỉnh [cấu hình LaTeX](main.tex) theo Phụ lục 2. Đã kiểm tra 16 trang A4, Times New Roman cỡ 13 cho nội dung, tiêu đề bìa cỡ 14 và 16, mục lục, bảng và vị trí ký.
+- [x] Đã chỉnh [cấu hình LaTeX](main.tex) theo Phụ lục 2. Đã kiểm tra 20 trang A4, Times New Roman cỡ 13 cho nội dung, tiêu đề bìa cỡ 14 và 16, mục lục, bảng và vị trí ký.
 - [x] Phần VII và Phụ lục C đã phân biệt kết quả giải mã một đoạn ViMD với phép kiểm tra hai câu văn bản giả lập.
 - [ ] Điền họ tên, vai trò, địa điểm và ngày tháng. Xác nhận thông tin dự toán, hỗ trợ và ký Phần VIII sau khi rà soát cam kết.
-- [ ] Bổ sung tập kiểm thử giọng Quảng Ngãi và các miền còn thiếu. Mẫu [ViMD](../../dataset/vimd/) hiện có 127 đoạn sau lọc, đều thuộc **Quảng Bình**.
+- [ ] Bổ sung tập kiểm thử giọng Quảng Ngãi và các miền còn thiếu. Đã đo ba miền trên 1.466 đoạn ViMD, riêng **Quảng Ngãi** mới có 22 đoạn.
 - [ ] Cập nhật [Phần VII](sections/07-kiem-chung.tex) bằng kết quả nhận dạng và thử nghiệm cuộc họp. Việc nạp lại checkpoint thành công chỉ xác nhận khả năng tiếp tục huấn luyện.
 - [ ] Đối chiếu số liệu giữa [kết quả](../../result/), [slide](../../slide/), poster và thuyết minh. Thử quét mã QR bằng thiết bị không đăng nhập tài khoản nhóm trước khi nộp.

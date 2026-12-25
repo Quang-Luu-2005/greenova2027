@@ -1,20 +1,29 @@
 \phan{Lĩnh vực dự thi, vấn đề và nhu cầu thực tiễn}
 \subsection{Lĩnh vực dự thi và sự gắn kết với chủ đề cuộc thi}
-Dự án ứng dụng trí tuệ nhân tạo vào khâu lập hồ sơ cuộc họp trong ngành năng lượng. Với bài toán \emph{\baitoan}, phần việc được số hóa là tạo bản chép lời có thể tra cứu theo thời gian. Thư ký đối chiếu lời phát biểu và xác nhận kết luận.
+\noindent\textbf{Lĩnh vực dự thi:} Chuyển đổi số và trí tuệ nhân tạo.
+
+Dự án ứng dụng trí tuệ nhân tạo vào việc lập hồ sơ cuộc họp trong ngành năng lượng, theo bài toán \emph{\baitoan}. Phần việc được số hóa gồm chép lời, tra cứu lời họp theo thời gian, ghi nhận việc được giao và tạo biên bản. Thư ký vẫn là người xác nhận nội dung cuối cùng.
 
 \subsection{Vấn đề cần giải quyết}
-Trong một cuộc họp giao ca, hai phát biểu “đã xác nhận” và “chưa xác nhận” chỉ khác nhau một âm tiết nhưng mô tả hai trạng thái công việc trái ngược. Nếu hệ thống chép sai âm tiết này, người đọc có thể hiểu rằng một đầu việc đang chờ xử lý đã hoàn tất. Ví dụ giả định ấy cho thấy vì sao người lập biên bản cần biết cả tần suất lỗi lẫn những loại thông tin dễ bị ghi sai.
+Trong một cuộc họp giao ca, “đã xác nhận” và “chưa xác nhận” chỉ khác nhau một âm tiết nhưng mô tả hai trạng thái trái ngược. Nếu máy chép sai âm tiết này, người đọc có thể hiểu rằng một đầu việc đang chờ xử lý đã hoàn tất. Ví dụ giả định ấy cho thấy người lập biên bản cần biết cả tần suất lỗi lẫn vị trí những thông tin dễ bị ghi sai.
 
-Một khó khăn khi đánh giá hệ thống là sự chênh lệch về thời lượng phát biểu giữa các nhóm giọng. Khi gộp tất cả các đoạn để tính tỷ lệ lỗi, nhóm có nhiều âm tiết tham chiếu hơn sẽ chi phối kết quả. Ngay cả khi báo cáo riêng từng miền, sai số của nhóm Quảng Ngãi vẫn có thể bị che khuất trong số liệu chung của miền Trung.
+Lỗi nhận dạng cũng không chia đều cho mọi người. Trong phép đo của nhóm, giọng miền Trung bị sai nhiều hơn giọng miền Bắc khoảng 3,6 điểm phần trăm. Nếu chỉ công bố một con số chung, khoảng cách này sẽ bị che khuất.
 
 \subsection{Đối tượng sử dụng/thụ hưởng và nhu cầu}
-Tại BSR, thư ký tổng hợp ý kiến của người tham dự đến từ nhiều đơn vị và vùng miền. Bài toán BSR05 đặt mục tiêu hỗ trợ công việc này bằng cách chuyển lời nói thành văn bản, với yêu cầu đánh giá riêng giọng Quảng Ngãi do mức độ sử dụng thường xuyên trong các cuộc họp~\cite{bsr05}. Nguyên mẫu xuất mốc thời gian theo đoạn để thư ký nghe lại trước khi lập biên bản.
+Người dùng chính là thư ký cuộc họp. Theo đề bài, người dự họp tại BSR đến từ nhiều vùng miền, trong đó giọng Quảng Ngãi được sử dụng thường xuyên~\cite{bsr05}. Thư ký cần một bản chép có mốc thời gian, biết ai nói câu nào, biết chỗ nào phải nghe lại và nhận được tệp Word để hoàn thiện.
 
-Người rà soát kỹ thuật cần tìm lại phát biểu gốc khi có đính chính về mã thiết bị hoặc đơn vị đo. Nhu cầu này là giả thuyết thiết kế rút ra từ bối cảnh đề bài. Khảo sát trực tiếp và đo thời gian hoàn thiện biên bản tại BSR chưa thực hiện.
+Các nhu cầu này được suy ra từ đề bài và mẫu biên bản hành chính. Khảo sát trực tiếp người dùng tại BSR \textbf{chưa thực hiện}.
 
 \subsection{Giải pháp hiện có và khoảng trống cần giải quyết}
-Ghi chép thủ công cho phép thư ký diễn giải ngữ cảnh ngay tại cuộc họp, nhưng việc tìm lại nguyên văn một lượt lời có thể mất thời gian. Bộ dữ liệu ViMD cung cấp nhãn theo tỉnh để khảo sát biến thiên phát âm~\cite{vimd}. Kết quả trên các đoạn nói riêng lẻ chưa cho biết mô hình xử lý thế nào khi micro đặt xa, phòng có tiếng vang hoặc người nói ngắt lời nhau.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}P{3.7cm}YY@{}}
+\toprule \textbf{Cách làm} & \textbf{Ưu điểm} & \textbf{Khoảng trống với BSR05}\\\midrule
+Thư ký ghi tay hoặc nghe lại & Hiểu ngữ cảnh, chọn lọc được ý chính. & Mất công nghe lại, khó tìm nguyên văn một lượt lời.\\
+Dịch vụ chép lời qua mạng & Không cần máy mạnh, dùng được ngay. & Bản ghi phải gửi ra ngoài đơn vị. Nhóm chưa đo các dịch vụ này trên giọng Quảng Ngãi.\\
+Mô hình mở dùng nguyên bản & Chạy được tại chỗ. & Sai nhiều hơn ở giọng miền Trung, chưa có bước nghe lại và xuất biên bản.\\
+Giải pháp của nhóm & Chạy tại chỗ, chỉ ra chỗ cần nghe lại, có số đo theo vùng giọng. & Còn thiếu số đo trên cuộc họp thật.\\
+\bottomrule
+\end{tabularx}
+\end{center}
 
-Từ đó, chúng tôi đặt hai câu hỏi nghiên cứu. Thứ nhất, với cùng ngân sách huấn luyện, cân bằng thời lượng giữa các miền ảnh hưởng thế nào đến tỷ lệ lỗi của nhóm Quảng Ngãi và khoảng cách giữa ba miền? Thứ hai, khi tỷ lệ lỗi chung giảm, tỷ lệ chép sai tên thiết bị, số đo và cụm phủ định có giảm tương ứng hay không?
-
-Chúng tôi sẽ so sánh các cấu hình trên cùng nhóm người nói chưa xuất hiện trong huấn luyện. Phân tích lỗi theo giọng và theo cụm từ giúp xác định những chi tiết thư ký cần ưu tiên nghe lại.
+Trên cùng 438 đoạn ViMD, mô hình mở ChunkFormer nguyên bản có WER 13,18\%, riêng Quảng Ngãi 16,65\%. Cách kết hợp của nhóm đạt 8,97\% và 11,58\%.

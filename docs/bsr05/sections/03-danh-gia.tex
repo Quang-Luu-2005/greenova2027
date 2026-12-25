@@ -1,101 +1,133 @@
-\muc{Tài nguyên phục vụ tái lập}Bản triển khai sử dụng các thành phần của \href{https://github.com/k2-fsa/icefall/tree/bd32d395254517c309a018aab07fcef529167980/egs/librispeech/ASR/zipformer}{Icefall, công thức Zipformer cho LibriSpeech} tại phiên bản \emph{bd32d3952545}, cùng PyTorch, torchaudio, k2 và SentencePiece. Bộ dữ liệu \href{https://huggingface.co/datasets/nguyendv02/ViMD_Dataset/tree/3a5b30157034e7eadd5c75fae1a820c6f9383398}{ViMD trên Hugging Face} được cố định ở phiên bản \emph{3a5b30157034}. Giấy phép ghi trong danh mục dữ liệu là CC BY-NC-ND 4.0. Các phép thử được thực hiện trong phạm vi nghiên cứu.
+\muc{Hồ sơ cuộc thi}Bố cục và nội dung cam kết dựa trên \href{https://docs.google.com/document/d/1Wwg9MHTDlIxhxiyvCGrcBTyt9bG1coEJ/edit}{Phụ lục 2 của GREENOVA Challenge 2027}. Hồ sơ không chứa âm thanh gốc, lời chép của ViMD hoặc thông tin nhận dạng người tham gia.
 
-\muc{Nguồn số liệu nội bộ}Các bảng sử dụng kết quả do dự án BSR05 ghi lại trên máy phát triển và trong lần thử Kaggle v2. Mốc thời gian tính theo giờ Việt Nam.
-
-\begin{center}
-\begin{tabularx}{\linewidth}{@{}P{2.6cm}P{5.1cm}Y@{}}
-\toprule \textbf{Ngày} & \textbf{Tệp nguồn} & \textbf{Phạm vi số liệu}\\\midrule
-19/12/2026 & \emph{smoke.md} & Kiểm thử phần mềm, lọc dữ liệu và giải mã tệp dài.\\
-19/12/2026 & \emph{hardware-probe.json} & Tốc độ cập nhật và bộ nhớ sử dụng trên GPU cục bộ.\\
-19/12/2026 & \emph{smoke.json}, \emph{runtime.json} & Phiên Kaggle v2 sử dụng tín hiệu tổng hợp.\\
-20/12/2026 & \emph{vimd.json} & Số đoạn, thời lượng và số người nói của ba tập nội bộ.\\
-20/12/2026 & \emph{kaggle-v3-check.log} & Thử khôi phục v3 trên máy cục bộ, độc lập với phiên Kaggle.\\
-20/12/2026 & \emph{internal-test.json} & Giải mã một đoạn giọng Quảng Bình sau phép thử khôi phục.\\
-\bottomrule
-\end{tabularx}\end{center}
-
-\muc{Hồ sơ cuộc thi}Bố cục và nội dung cam kết dựa trên \href{https://docs.google.com/document/d/1Wwg9MHTDlIxhxiyvCGrcBTyt9bG1coEJ/edit}{Phụ lục 2 của GREENOVA Challenge 2027}. Dữ liệu công khai được dẫn nguồn để người đọc đối chiếu. Hồ sơ không chứa tệp âm thanh gốc hoặc thông tin nhận dạng người tham gia.
-
-\phuluc{Phụ lục A. Quy trình đánh giá dự kiến}
-Sau chuẩn hóa văn bản, chúng tôi tính tỷ lệ lỗi (WER) trên đơn vị phân tách bằng khoảng trắng, xấp xỉ âm tiết tiếng Việt. Gọi S, D, I lần lượt là số phép thay thế, xóa và chèn. N là số đơn vị trong bản tham chiếu. Khi N lớn hơn 0, công thức tính là
+\phuluc{Phụ lục A. Phương pháp đánh giá và kế hoạch thu âm}
+\muc{A1. Tỷ lệ từ sai}Gọi S, D, I lần lượt là số từ bị thay thế, bị bỏ sót và bị chèn thêm, N là số từ trong lời đối chiếu. Khi N lớn hơn 0, công thức tính là
 \begin{center}
 \textbf{WER = (S + D + I) / N × 100\%}
 \end{center}
-Tỷ lệ lỗi ký tự (CER) được tính sau khi bỏ khoảng trắng. Khi có đủ ba miền, chúng tôi báo cáo trung bình cộng WER của ba miền và chênh lệch giữa miền có WER cao nhất và thấp nhất theo điểm phần trăm. Giọng Quảng Ngãi được báo cáo riêng trong miền Trung. Với ít nhất bốn nhóm độc lập có mã định danh đầy đủ, chúng tôi ước lượng khoảng tin cậy 95\% bằng 1.000 lần lấy mẫu lại theo nhóm cuộc họp hoặc người nói.
+Đơn vị “từ” ở đây là phần chữ giữa hai khoảng trắng, gần tương ứng với một âm tiết tiếng Việt. Dấu câu và chữ hoa không được tính. Con số và đơn vị đo được quy về cùng một cách viết trước khi so sánh.
 
-Với mỗi nhóm thông tin gồm tên thiết bị, số đo hoặc cụm phủ định, chúng tôi tính tỷ lệ số lần cụm tham chiếu bị thiếu hoặc sai trên tổng số lần cần nhận dạng. Các đoạn có nhiều người nói đồng thời được thống kê riêng. Khi đánh giá tốc độ, hệ số thời gian thực (RTF) bằng thời gian đọc tệp, trích đặc trưng và giải mã chia cho thời lượng bản ghi.
+\muc{A2. Dữ liệu đo}Phần kiểm định của ViMD có 1.900 đoạn. Nhóm giữ lại 1.466 đoạn sau khi bỏ các đoạn ngắn hơn 2 giây, dài hơn 25 giây, trùng nhau hoặc có âm thanh hay lời chép không dùng được. Tổng số từ đối chiếu là 85.228. Nhóm giọng lấy theo mã tỉnh ghi sẵn trong bộ dữ liệu.
 
-\muc{Kế hoạch thu âm}Mỗi buổi kéo dài 20 phút với 3--5 người. Nhóm dự kiến tuyển riêng cho từng tập, có đại diện Bắc, Nam, Trung ngoài Quảng Ngãi và người tự khai giọng Quảng Ngãi. Mục tiêu ban đầu của tập kiểm thử là ít nhất bốn người khác nhau nói giọng Quảng Ngãi. Cần tăng số người nếu khoảng tin cậy còn rộng.
+\muc{A3. Khoảng tin cậy}Nhóm lấy mẫu lại theo người nói, vì các đoạn của cùng một người thường có lỗi giống nhau. Khoảng tin cậy 95\% là khoảng giữa phân vị 2,5 và 97,5 của các lần lấy mẫu.
 
+\muc{A4. Giới hạn của phép đo}
+\begin{itemize}
+\item ViMD gồm các đoạn thu ngắn, không phải bản ghi cuộc họp.
+\item Khi rà toàn bộ ViMD, nhóm tìm thấy sáu đoạn huấn luyện trùng với phần kiểm định. V7 đã loại các đoạn này. Việc V6 và V4 có học đoạn nào trong số đó hay không chưa được kiểm tra riêng.
+\item Chưa xác minh được dữ liệu huấn luyện ban đầu của các mô hình gốc có trùng với ViMD hay không.
+\end{itemize}
+
+\muc{A5. Kế hoạch thu âm}Tất cả nội dung dưới đây \textbf{chưa thực hiện}.
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}P{2.8cm}P{2.1cm}P{2.1cm}Y@{}}
-\toprule \textbf{Tập} & \textbf{Buổi} & \textbf{Số phút} & \textbf{Nội dung mô phỏng}\\\midrule
-Huấn luyện & 01--06 & 120 & Giao ca, bàn giao sổ, đổi lịch, đính chính số đo, phủ định và thảo luận tự do.\\
-Phát triển & 07--08 & 40 & Đối chiếu mã thiết bị, chốt người phụ trách và thời hạn.\\
-Kiểm thử & 09--12 & 80 & Kiểm kê, sắp thứ tự công việc, sửa nhầm đơn vị và tranh luận về lịch trực.\\
+\begin{tabularx}{\linewidth}{@{}P{3.5cm}P{4.6cm}Y@{}}
+\toprule \textbf{Phần thu} & \textbf{Quy mô dự kiến} & \textbf{Mục đích}\\\midrule
+Giọng Quảng Ngãi & Một giờ, ít nhất 20 người, có 40--60 câu đọc mã thiết bị & Thu hẹp khoảng tin cậy, đo lỗi mã và con số\\
+Buổi họp mô phỏng & Sáu buổi, mỗi buổi 20 phút & Đo lỗi chép lời và lỗi gán người nói khi có đổi lượt, chen lời\\
+Phát lại trong phòng & Khoảng 100 đoạn đã biết lời, ở 1, 2 và 3 m & Tách riêng ảnh hưởng của khoảng cách micro\\
 \bottomrule
-\end{tabularx}\end{center}
+\end{tabularx}
+\end{center}
+Người tham gia ký phiếu đồng ý trước khi thu. Tình huống dùng mã thiết bị và số liệu giả định. Người thứ hai soát lại lời đối chiếu. Phiếu đồng ý và danh tính được lưu tách khỏi âm thanh.
 
-\muc{Kiểm soát chất lượng}Tình huống sử dụng mã thiết bị và số liệu giả định. Mỗi lượt lời có thời điểm bắt đầu, kết thúc và cờ chồng giọng. Người thứ hai nghe lại toàn bộ tập kiểm thử. Nhóm quản lý dữ liệu lưu riêng phiếu đồng ý và bảng nối mã giả với danh tính, giới hạn quyền truy cập theo vai trò.
-
-\phuluc{Phụ lục B. Minh chứng thử nghiệm kỹ thuật}
-\muc{B1. Tốc độ huấn luyện trên máy phát triển}Phép đo ngày 19/12/2026 dùng tám đoạn ViMD dài từ 10,49 đến 20,15 giây, mỗi lô một đoạn. Sau hai lô khởi động, sáu lô còn lại gồm 101,36 giây âm thanh. Thời gian huấn luyện xấp xỉ 2,17 giây, có đồng bộ CUDA. Phép đo gồm đọc FLAC, trích đặc trưng, tính hàm mất mát, lan truyền ngược và cập nhật AdamW.
+\phuluc{Phụ lục B. Số đo chi tiết}
+\muc{B1. Các nhóm giọng miền Trung}Các nhóm được chia theo địa lý trước khi xem điểm. V7 là bản mới, chưa có trong ứng dụng.
 
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}YP{4cm}P{4cm}@{}}
-\toprule \textbf{Đặc tính} & \textbf{Máy phát triển} & \textbf{Kaggle v2}\\\midrule
-Thiết bị huấn luyện & RTX 3050 Laptop & Một Tesla T4\\
-Tín hiệu & Lời nói ViMD & Tổng hợp\\
-Số bước sau khởi động & 6 & 10\\
-Giây âm thanh mỗi giây xử lý & 46,77 & 38,95\\
-Bộ nhớ cấp phát đỉnh & 684,76 MiB & 661,10 MiB\\
-Bộ nhớ dự trữ đỉnh & 1.042 MiB & 944 MiB\\
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textbf{Nhóm giọng} & \textbf{Đoạn} & \textbf{Người} & \textbf{V6 + V4} & \textbf{V7 + V4}\\
+\midrule
+Thanh Hóa & 27 & 15 & 11,69 (9,6--13,7) & 11,02 (8,9--13,1)\\
+Nghệ An, Hà Tĩnh & 62 & 47 & 10,78 (9,4--12,1) & 10,13 (8,8--11,5)\\
+Quảng Bình, Quảng Trị, Huế & 70 & 48 & 11,38 (9,1--14,2) & 11,13 (9,0--13,7)\\
+Đà Nẵng, Quảng Nam & 52 & 39 & 9,28 (7,2--11,8) & 8,94 (6,9--11,1)\\
+Quảng Ngãi & 22 & 19 & 11,58 (6,8--18,7) & 12,29 (7,4--19,4)\\
+Bình Định, Phú Yên & 56 & 39 & 11,11 (8,6--13,8) & 10,62 (8,1--13,3)\\
 \bottomrule
-\end{tabularx}\end{center}
+\end{tabular*}
+\end{center}
+Số đo là WER (\%), trong ngoặc là khoảng tin cậy 95\%. Tên tỉnh theo mã cũ của bộ dữ liệu. Bảng không gồm các tỉnh Tây Nguyên và một số tỉnh khác được ViMD xếp vào miền Trung.
 
-Hai cột mô tả hai điều kiện thử khác nhau nên không dùng để xếp hạng GPU. Các giá trị bộ nhớ do PyTorch ghi nhận, chưa gồm toàn bộ cấp phát của trình điều khiển và các thư viện khác.
-
-\muc{B2. Khôi phục trạng thái v3 trên máy cục bộ}Phép kiểm tra ngày 20/12/2026 dùng một đoạn ngắn của mỗi tập trong Bảng~\ref{tab:split}. Mỗi vòng có đúng một bước cập nhật. Sau vòng thứ hai, chương trình sao chép trạng thái sang thư mục mới, đối chiếu mã băm rồi tiếp tục huấn luyện.
+\muc{B2. Từng bước cải thiện}Bảng dưới tách 438 đoạn đã dùng để chọn cách kết hợp với 1.028 đoạn chưa dùng.
 
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}cYrr@{}}
-\toprule \textbf{Bước} & \textbf{Điểm bắt đầu} & \textbf{Hàm mất mát} & \textbf{WER phát triển}\\\midrule
-1 & Khởi tạo ngẫu nhiên & 659,429 & 100\%\\
-2 & Nạp lại sau bước 1 & 659,858 & 100\%\\
-3 & Nạp trong thư mục mới & 663,934 & 100\%\\
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textbf{Cách chép} & \textbf{438 đoạn} & \textbf{1.028 đoạn} & \textbf{Lỗi phủ định} & \textbf{Lỗi con số}\\
+\midrule
+ChunkFormer gốc & 13,18 & 12,23 & 104 & 329\\
+V4 & 12,34 & 11,49 & 57 & 205\\
+V6 & 9,99 & 9,10 & 51 & 191\\
+V6 + V4, trong ứng dụng & \textbf{8,97} & \textbf{8,18} & 51 & 189\\
+V7 + V4, chưa đưa vào & 8,74 & 7,88 & 40 & 164\\
 \bottomrule
-\end{tabularx}\end{center}
+\end{tabular*}
+\end{center}
+Hai cột đầu là WER (\%). Hai cột cuối đếm lỗi trên 1.028 đoạn. Kết hợp V4 hầu như không giảm lỗi phủ định và con số, vì ứng dụng cố ý không tự đổi các từ này mà để thư ký quyết định.
 
-Dòng cuối nhật ký là \emph{V3\_HANDOFF\_OK 3}. Số bước tăng qua mỗi lần nạp và chương trình giải mã được tệp kiểm tra. Trọng số các thành phần của hàm mất mát thay đổi trong giai đoạn khởi động nên ba giá trị trên không đủ để kết luận mô hình hội tụ.
-
-\muc{B3. Phạm vi minh chứng}Hồ sơ chưa sử dụng kết quả từ phiên Kaggle v3. Các mức lô 60, 120 và 240 giây âm thanh cùng phép so sánh một và hai GPU là cấu hình thử dự kiến.
-
-
-\phuluc{Phụ lục C. Kiểm chứng đầu ra của nguyên mẫu}
-\muc{C1. Nhận dạng một đoạn nói thật}Ngày 20/12/2026, nhóm giải mã bằng bộ trọng số tốt nhất trên tập phát triển sau phép thử khôi phục v3. Mỗi tập chỉ có một đoạn được chọn từ Bảng~\ref{tab:split}. Kết quả dưới đây được trích từ \emph{internal-test.json} của lần chạy tiếp trong thư mục mới. Đây là phép thử kỹ thuật trên một người nói giọng Quảng Bình.
-
+\clearpage
+\muc{B3. Tô vàng chỗ cần nghe lại}Phép đo gần đúng trên 1.028 đoạn. Ngưỡng cao hơn bắt được nhiều từ sai hơn nhưng thư ký phải nghe nhiều chỗ hơn.
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}P{5.4cm}Y@{}}
-\toprule \textbf{Đại lượng} & \textbf{Số đo trên đoạn kiểm thử}\\\midrule
-Thiết bị và đầu vào & RTX 3050 Laptop, một đoạn dài 5,749 giây.\\
-Thời gian giải mã & Khoảng 0,088 giây, tính từ RTF 0,01531 nhân với thời lượng đoạn.\\
-Lỗi theo âm tiết & 11 thay thế, 12 xóa, 0 chèn. WER bằng 100\%.\\
-Lỗi theo ký tự & 114 phép sửa trên 71 ký tự tham chiếu sau khi bỏ khoảng trắng. CER = 160,56\%.\\
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{Ngưỡng} & \textbf{Từ bị tô vàng} & \textbf{Từ sai được tô} & \textbf{Con số, phủ định sai được tô}\\
+\midrule
+0,7, bản trước & 9,8\% & 55\% & 46\%\\
+0,9, đang dùng & 11,5\% & 61\% & 53\%\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Gần một nửa số lỗi con số và phủ định chưa được tô vàng. Vì vậy, sau các chỗ vàng, ứng dụng tiếp tục đưa thư ký đến những số liệu chưa ai xác nhận.
+
+\muc{B4. Chia người nói}Số đo là phần trăm thời gian bị gán nhầm người. Các hội thoại được ghép từ đoạn ViMD, có giả lập tiếng vang và tiếng ồn.
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+\textbf{Bộ thử} & \textbf{Nemotron, đang dùng} & \textbf{Bản cũ, tự đoán số người}\\
+\midrule
+9 hội thoại, 2--6 người & 2,4\% & 16,3\%\\
+3 hội thoại, 7--8 người & 8,1\% & 18,0\%\\
+1 hội thoại 63 phút, 6 người & 0,5\% & 47,3\%\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Đây là hội thoại ghép nên kết quả trên họp thật có thể kém hơn. Khi có 7--8 người, mô hình đôi khi gộp hai người làm một.
+
+\phuluc{Phụ lục C. Minh chứng phần mềm và thành phần bên thứ ba}
+\muc{C1. Kiểm thử tự động}Ngày 25/12/2026, nhóm chạy 58 bài kiểm thử của ứng dụng web và tất cả đều đạt. Các bài này dùng dữ liệu mô phỏng, kiểm tra quy tắc xử lý chứ không đo độ chính xác nhận dạng. Một số tình huống được kiểm tra gồm:
+\begin{itemize}
+\item “Áp suất năm bar” so với “áp suất 50 bar” phải được đánh dấu là khác nhau.
+\item “Được mở van” so với “không được mở van” phải được đánh dấu.
+\item “Hai mươi lăm” và “25” là cùng một số nên không tô vàng.
+\item “Bơm p một một không hai” phải giữ đủ từng chữ số.
+\end{itemize}
+
+\muc{C2. Tốc độ và độ ổn định}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}YP{6.6cm}@{}}
+\toprule \textbf{Phép đo} & \textbf{Kết quả}\\\midrule
+Bản ghi 12 phút, sáu người, máy rảnh & 63 giây\\
+Cùng bản ghi, máy đang mở nhiều chương trình & 73--79 giây\\
+Tắt phần xử lý khi đang chép bản ghi 21 giây & Tự chạy lại đến khi xong, web trả lời chậm nhất 0,05 giây\\
+Cuộc họp giả lập bốn giờ, 890 đoạn & Lưu một lần sửa 1,2 mili giây, mở 0,14 giây, tìm 8 mili giây\\
+Bản ghi thật dài hai giờ & Chưa thực hiện\\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-Thời gian đo gồm đọc tệp, trích đặc trưng và giải mã sau khi đã nạp mô hình. Tỷ lệ lỗi ký tự có thể vượt 100\% khi số phép sửa, kể cả chèn, lớn hơn chiều dài bản tham chiếu. Một đoạn ngắn không đủ để ước lượng độ chính xác hay tốc độ xử lý cả cuộc họp.
-
-\muc{C2. Phân biệt lỗi làm mất ý phủ định}Ngày 20/12/2026, nhóm chạy hàm \emph{scores} của phiên bản \emph{52d1737} trên hai bản chép giả lập. Câu tham chiếu là “Tổ chưa xác nhận lịch bảo trì bơm.” Cụm cần kiểm tra là “chưa xác nhận”. Mỗi bản chép thay đúng một trong tám âm tiết.
-
+\muc{C3. Thành phần bên thứ ba}
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}YP{2cm}P{4.2cm}@{}}
-\toprule \textbf{Bản chép đưa vào bộ chấm} & \textbf{WER} & \textbf{Cụm phủ định}\\\midrule
-\textbf{Nhóm} chưa xác nhận lịch bảo trì bơm. & 12,5\% & Còn đủ cụm từ.\\
-Tổ \textbf{đã} xác nhận lịch bảo trì bơm. & 12,5\% & Thiếu 1/1 cụm.\\
+\begin{tabularx}{\linewidth}{@{}P{4.7cm}YP{3.5cm}@{}}
+\toprule \textbf{Thành phần} & \textbf{Vai trò} & \textbf{Giấy phép}\\\midrule
+ChunkFormer RNN-T Large Vie~\cite{chunkformer} & Mô hình gốc của V6 & CC BY 4.0\\
+Whisper large-v3-turbo~\cite{whisper} & Mô hình gốc của V4 & MIT\\
+Nemotron-3-Diarization~\cite{nemotron} & Chia người nói & OpenMDW 1.1\\
+ViMD~\cite{vimd} & Tinh chỉnh và đo lỗi & CC BY-NC-ND 4.0\\
+VietSpeech~\cite{vietspeech} & Tinh chỉnh V4 & Apache 2.0\\
 \bottomrule
 \end{tabularx}
 \end{center}
+Phần việc của nhóm gồm tinh chỉnh hai mô hình, cách kết hợp và chấm chéo, quy tắc giữ con số và từ phủ định, ứng dụng web và phép đo theo vùng giọng.
 
-Bộ chấm phân biệt được hai trường hợp khi có lời tham chiếu và cụm từ đã gắn nhãn. Phép thử chỉ dùng văn bản, chưa đo khả năng phát hiện tự động lỗi phủ định khi nghe cuộc họp mới.
+\muc{C4. An toàn dữ liệu}Máy chủ chỉ nhận kết nối từ chính máy đang chạy và chặn yêu cầu từ trang web lạ. Mỗi cuộc họp phải có xác nhận đồng ý ghi âm trước khi tạo. Cổng cho trợ lý AI chỉ đọc những cuộc họp được đánh dấu cho phép. Nếu trợ lý chạy trên mạng thì nội dung nó đọc sẽ rời khỏi máy, vì vậy chức năng này không nên bật với cuộc họp nội bộ khi chưa được phép.
