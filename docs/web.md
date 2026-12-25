@@ -1,28 +1,31 @@
 # Web biên bản họp
 
-Bấm đúp `chay-web.bat`, trình duyệt sẽ mở `http://localhost:8790`. Đóng cửa sổ đen để tắt. Cần `ffmpeg` trong PATH và GPU có khoảng 2,5 GB VRAM trống.
+Ứng dụng chép lời ngoại tuyến bằng một lõi duy nhất, hiện là **ChunkFormer V6**. Hai mô hình phụ chỉ phục vụ chia lượt người nói. Người dùng không cần chọn mô hình hay giọng vùng miền.
 
-## Chọn mô hình
+## Cài đặt và sử dụng
 
-| Lựa chọn | Khi nào dùng |
+1. Cài FFmpeg trong PATH. Dùng môi trường Python của nhóm tại `.cache/chunkformer/venv/` hoặc kích hoạt môi trường Python tương thích. Máy chủ dùng FastAPI, Uvicorn, NumPy, SoundFile và python-docx. V6 cần PyTorch, torchaudio, ChunkFormer và PyYAML.
+2. Đặt bộ trọng số được cấp riêng gồm `config.yaml`, `global_cmvn`, `vocab.txt` và `pytorch_model.pt` tại `runs/kaggle/bsr05-chunkformer-v6-vimd/output/chunkformer-v6/` hoặc đặt biến `GREENOVA_V6_DIR` trỏ tới thư mục chứa bốn tệp này.
+3. Để tự chia người nói, cài `sherpa-onnx` và đặt `seg.onnx`, `emb.onnx` tại `.cache/diar-models/`. Nếu bước này lỗi, web giữ bản chép lời và hiện thông báo để thư ký gán người nói.
+4. Bấm đúp `chay-web.bat` để mở [ứng dụng trên máy](http://localhost:8790). Chọn tệp hoặc chỉ ghi micro khi mọi người đã đồng ý. Micro lưu xuống đĩa mỗi hai giây. Việc chép lời bắt đầu sau khi dừng ghi.
+5. Bấm vào từ để nghe lại. Dùng **N** để đến chỗ tô vàng tiếp theo, **Y** để xác nhận và **E** để sửa. Kiểm tra cả số liệu, mã thiết bị, từ phủ định và người nói trước khi xuất Word. Chỗ chưa xác nhận vẫn được tô vàng trong tệp.
+
+Máy chủ chỉ nghe trên `127.0.0.1`. Dữ liệu nằm trong `runs/web/`, ngoài Git. Đóng cửa sổ máy chủ để tắt ứng dụng.
+
+## Nâng cấp từng phần
+
+| Thành phần | Vai trò và cách cập nhật |
 |---|---|
-| **V6, đối chiếu bằng V4** (mặc định) | V6 chép lời. V4 nghe lại để đặt dấu câu, viết hoa tên riêng và chỉ ra chỗ hai bản khác nhau |
-| Chỉ V6, nhanh hơn | Cần bản chép nhanh. V6 không viết dấu câu nên chấm câu theo khoảng nghỉ, câu thường dài và thiếu dấu |
-| Chỉ V4, bản cũ | So sánh |
+| [Lõi chép lời](../web/recognizers.py) | Cập nhật `VERSION`, đường dẫn, danh sách tệp, mã kiểm tra và cách nạp trọng số khi đổi lõi. `load()` trả về một đối tượng có hàm `words(x)`. Mỗi dòng đầu ra gồm thời điểm đầu và cuối tính bằng giây trong đoạn, từ và độ tin cậy từ 0 đến 1. |
+| [Âm thanh và chia người nói](../web/engine.py) | Chuyển âm thanh về một kênh 16 kHz, cắt đoạn tối đa 28 giây. Phần chia người nói chạy riêng trên CPU. `seg.onnx` phân đoạn tiếng nói, `emb.onnx` tạo đặc trưng giọng dùng để gom nhóm. Có thể giữ nguyên cả hai khi đổi lõi chép lời. |
+| [Xử lý văn bản](../web/rewrite.py) | Đặt dấu chấm theo khoảng nghỉ, hiển thị số, chia đoạn theo lượt nói và đánh dấu từ có độ tin cậy thấp hoặc nằm trong vùng chồng giọng phát hiện được. Khi đổi lõi, đo lại độ chính xác của cảnh báo trên bản ghi có lời đối chiếu. |
+| [Giao diện](../web/static/app.js) và [xuất Word](../web/minutes.py) | Có thể thêm tính năng nghe lại, hiệu đính và xuất bản mà không thay trọng số. |
 
-Chữ trong biên bản luôn là chữ của V6. V4 không tự sửa chữ nào; thư ký nghe lại rồi mới chọn. Nếu V4 lỗi giữa chừng (thường do thiếu VRAM), web vẫn trả bản V6 và ghi rõ phần chưa đối chiếu.
-
-## Luồng xử lý
-
-1. Nhận tệp ghi âm hoặc micro. Micro được lưu xuống đĩa mỗi 2 giây, đóng nhầm trang vẫn giữ được phần đã ghi.
-2. `web/engine.py` cắt âm thanh ở chỗ im nhất, dài tối đa 28 giây. V6 chép trước, chữ hiện ngay. V4 nghe lại 4 đoạn một lượt. Phần chia người nói chạy song song trên CPU.
-3. `web/rewrite.py` so hai bản (`cross`), rồi làm sạch: bỏ từ đệm và từ lặp, đổi số đọc thành chữ số khi chắc chắn, gộp theo người nói. Không thêm ý, không tóm tắt.
-4. Thư ký nghe lại chỗ tô vàng: **Y** là đúng, **U** là dùng bản nghe thứ hai, **E** là tự sửa, **N** là chỗ tiếp theo.
-5. `web/minutes.py` xuất tệp Word. Chỗ chưa nghe lại vẫn được tô vàng trong tệp.
-
-Dữ liệu nằm trong `runs/web/`, ngoài Git. Máy chủ chỉ nghe trên `127.0.0.1`. Muốn máy khác dùng micro qua mạng nội bộ thì phải thêm HTTPS và đăng nhập.
+Khởi động lại máy chủ sau khi cập nhật lõi. Cuộc họp đã xử lý giữ bản chép và chỉnh sửa đã lưu. Cuộc họp đang chờ, đang xử lý dở hoặc được yêu cầu thử lại sẽ dùng lõi hiện hành. Trường `model` trong dữ liệu đã xử lý ghi nguồn gốc bản chép. Khi tạo cuộc họp, bỏ trường này khỏi yêu cầu `POST /api/meetings`. Dùng `GET /api/status` để kiểm tra tệp và thư viện trước khi tạo cuộc họp.
 
 ## Số đo ngày 23/12/2026
+
+Các số đo dưới đây thuộc đợt thử nghiệm trước đây. Cột V6 là kết quả chép một lượt. V4 và V6 + V4 chỉ dùng để đối chiếu lịch sử. Nhóm chưa đo lại tốc độ xử lý của phiên bản hiện hành.
 
 Độ chính xác, trên 438 đoạn valid của ViMD. Tập này đã dùng để chọn epoch của V6, nên con số có thể hơi đẹp hơn thực tế.
 
@@ -34,7 +37,7 @@ Dữ liệu nằm trong `runs/web/`, ngoài Git. Máy chủ chỉ nghe trên `12
 
 Tốc độ, trên máy i5-12450H và GPU 4 GB. Các bản thử là hội thoại ghép từ ViMD, chưa phải cuộc họp thật.
 
-| Việc đo | Bản 22/12 (V4) | Bản này |
+| Việc đo | Bản 22/12 (V4) | Bản thử 23/12 |
 |---|---|---|
 | Bản ghi 2,5 phút | 43 giây | 20 giây |
 | Bản ghi 12 phút, 6 người | 3 phút 20 giây | 72 giây |
@@ -56,8 +59,8 @@ Không sao chép mã, chỉ học cách làm.
 
 ## Giới hạn
 
-- V4 và V6 học từ ViMD (CC BY-NC-ND), nên bản này chỉ để nghiên cứu và trình diễn.
-- Màu vàng vẫn bỏ sót khoảng 4 trong 10 từ sai. Luôn nghe lại số liệu, mã thiết bị và ý phủ định.
+- V6 học từ ViMD (CC BY-NC-ND), nên bản này chỉ để nghiên cứu và trình diễn.
+- Trong phép thử chỉ dùng V6, màu vàng bắt được khoảng 43% từ sai. Luôn nghe lại số liệu, mã thiết bị và ý phủ định.
 - Hai giọng giống nhau có thể bị gộp làm một. Trên các hội thoại thử khó, khoảng 20–28% thời gian bị gán nhầm người, kể cả khi đã nhập đúng số người.
 
-Kiểm thử: `.cache/chunkformer/venv/Scripts/python.exe -X utf8 -B -m pytest tests/test_web.py`
+Kiểm thử trong môi trường có pytest và httpx bằng `python -X utf8 -B -m pytest tests/test_web.py`. Các bài này dùng dữ liệu mô phỏng và không cần trọng số.

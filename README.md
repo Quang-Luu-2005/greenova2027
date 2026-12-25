@@ -8,9 +8,9 @@ Nhóm phát triển công cụ chép lời ngoại tuyến cho cuộc họp tr�
 
 [Mã nguồn ứng dụng](web/) · [Cách sử dụng, phím tắt và kết quả thử nghiệm](docs/web.md)
 
-Ở chế độ mặc định, V6 chép lời và V4 đối chiếu để bổ sung dấu câu, viết hoa và đánh dấu những chỗ hai mô hình nghe khác nhau. Thư ký nghe lại, chọn cách ghi và xuất biên bản Word. Việc gán người nói có thể sai, nhất là khi hai người nói chồng nhau.
+Ứng dụng dùng **một lõi chép lời duy nhất, hiện là ChunkFormer V6**. Hai mô hình phụ phân đoạn và gom giọng chạy trên CPU để chia lượt người nói. Thư ký nghe lại các chỗ tô vàng, kiểm tra người nói, sửa nội dung và xuất biên bản Word. Việc gán người nói có thể sai, nhất là khi hai người nói chồng nhau.
 
-**Trên máy đã cài mô hình của nhóm**, chạy `chay-web.bat` rồi mở [http://localhost:8790](http://localhost:8790). Bản tải từ GitHub chỉ chứa mã nguồn và kiểm thử. Để chép lời, cần môi trường Python, FFmpeg và trọng số V6 hoặc V4 được cấp riêng. Để chia lượt người nói cần thêm mô hình phân đoạn và nhận diện giọng trong `.cache/diar-models/`. Bản ghi và lời chép mặc định nằm trong `runs/web/` trên máy.
+**Trên máy đã cài mô hình của nhóm**, chạy `chay-web.bat` rồi mở [http://localhost:8790](http://localhost:8790). Cần Python, FFmpeg và trọng số V6 được cấp riêng. Để tự chia lượt người nói cần thêm `seg.onnx` và `emb.onnx` trong `.cache/diar-models/`. Bản ghi và lời chép mặc định nằm trong `runs/web/` trên máy.
 
 ## Kết quả thử nghiệm ngày 22/12/2026
 
@@ -25,7 +25,7 @@ Trên **438 đoạn ViMD của 344 người nói**, V6 giảm 615 lỗi từ so 
 | Quảng Ngãi, thuộc nhóm Trung | 22 | 19,35% | 12,77% |
 | Đổi lượt mô phỏng | 20 cặp | 16,46% | 14,20% |
 
-Nhóm **giữ V4 làm mốc** vì số lỗi từ khóa phủ định tăng từ 21 lên 23 và lỗi số tăng từ 138 lên 141 khi cộng hai phép thử. Các cặp đổi lượt dùng lại câu trong tập đơn thoại. Nhóm cần đánh giá thêm trên hội thoại thực tế, nhất là lời tự sửa và lời nói chồng nhau.
+Nhóm **giữ V4 làm mốc nghiên cứu** vì số lỗi từ khóa phủ định tăng từ 21 lên 23 và lỗi số tăng từ 138 lên 141 khi cộng hai phép thử. Các cặp đổi lượt dùng lại câu trong tập đơn thoại. Nhóm cần đánh giá thêm trên hội thoại thực tế, nhất là lời tự sửa và lời nói chồng nhau.
 
 [Phân tích V6 và giới hạn phép đo](result/bsr05/v6/README.md) · [13 lần đánh giá trong quá trình học](result/bsr05/v6/epochs.csv) · [So sánh ChunkFormer gốc](result/bsr05/chunkformer/README.md) · [Thử ghép V3 và V4](result/bsr05/v5a/README.md)
 
@@ -39,7 +39,7 @@ Mỗi trình duyệt lưu riêng các lựa chọn và một bộ số đo cho m
 
 | Thư mục | Nội dung |
 | --- | --- |
-| [web](web/) | Chép lời, đối chiếu V6 và V4, nghe lại và xuất biên bản Word |
+| [web](web/) | Chép lời, chia lượt người nói, nghe lại và xuất biên bản Word |
 | [source-code](source-code/) | Mã nguồn, cấu hình, script và kiểm thử |
 | [docs](docs/) | Tài liệu kỹ thuật và hướng dẫn sử dụng |
 | [slide](slide/) | Bản trình bày và tệp có thể chỉnh sửa |

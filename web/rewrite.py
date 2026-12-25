@@ -8,8 +8,8 @@ Every token keeps its place in the recording, so each word can be replayed.
 import re
 from difflib import SequenceMatcher
 
-UNSURE = 0.7  # with the second engine: marks 9% of words, 61% of the wrong ones
-FILLERS = set("ờ ờm ừm ưm ơ hừm hử ẹ à ừ".split())
+UNSURE = 0.9  # Existing single-pass warning threshold.
+FILLERS = set("ờ ờm ừm ưm ơ hừm hử ẹ à".split())
 STUTTER = set(
     "tôi là thì mà cái của và các những em anh chị chúng ta để trong với nó ở cho"
     " này đó bị như tại vì nên rồi sẽ đã đang có được một".split()
@@ -116,13 +116,14 @@ def capital(t):
 
 
 def tidy(raw):
-    """[start, end, word, confidence, heard by a second engine] rows to tokens."""
+    """[start, end, word, confidence] rows to tokens."""
     items = []
-    for a, b, t, p, *alt in raw:
+    for index, (a, b, t, p) in enumerate(raw):
         word = bare(t)
         if not word:
             continue
-        if word in FILLERS and not t.endswith("?"):
+        correction = word == "à" and index + 1 < len(raw) and bare(raw[index + 1][2]) == "không"
+        if word in FILLERS and not correction and not t.endswith("?"):
             if items and tail(t)[:1] in tuple(END) and not tail(items[-1]["t"]):
                 items[-1]["t"] += tail(t)
             continue
@@ -131,8 +132,6 @@ def tidy(raw):
             items[-1].update(t=items[-1]["t"].rstrip(".,…") + tail(t), e=b)
             continue
         items.append(dict(t=t, s=a, e=b, low=p < UNSURE))
-        if alt:
-            items[-1]["alt"] = alt[0]
         if len(items) >= 4:
             x = [bare(z["t"]) for z in items[-4:]]
             if x[:2] == x[2:] and x[0] in STUTTER and not {*x} & {*DIGIT, *SCALE}:
@@ -160,9 +159,6 @@ def tidy(raw):
                     src=" ".join(bare(z["t"]) for z in part),
                 )
             )
-            if any("alt" in z for z in part):
-                heard = (z.get("alt", bare(z["t"])) for z in part)
-                out[-1]["alt"] = " ".join(x for x in heard if x)
             i = j
         else:
             out.append(items[i])
@@ -180,103 +176,15 @@ def finish(tokens):
     return tokens
 
 
-ONES = "không một hai ba bốn năm sáu bảy tám chín".split()
-SAME = dict(ngàn="nghìn", linh="lẻ", tư="bốn", nhăm="lăm", mốt="một")
-SAME.update(mươi="mười", chục="mười", tỉ="tỷ", bẩy="bảy", chấm="phẩy", kg="ký")
-SAME.update({"kí": "ký", "cân": "ký", "km": "cây", "ha": "héc", "hecta": "héc"})
-# Dropping one of these can reverse a sentence, so a doubt is always shown.
-NEGATION = set("không chưa chẳng chả đừng khỏi".split())
 OPEN_ENDED = set(  # a sentence does not stop on these
     "là và cái các những của thì mà với cho để như ở từ bị sẽ đã đang rất cũng nếu"
     " khi do vì tại hoặc nhưng nên".split()
 )
-ALONE = 0.9  # one engine: marks 6% of words, 43% of the wrong ones (438 clips)
 
 
-def below_thousand(n, full):
-    out = [ONES[n // 100], "trăm"] if n > 99 or full else []
-    ten, one = n // 10 % 10, n % 10
-    if ten:
-        out += (["mười"] if ten == 1 else [ONES[ten], "mười"])
-    elif one and out:
-        out.append("lẻ")
-    return out + ([("lăm" if ten and one == 5 else ONES[one])] if one else [])
-
-
-def spoken(t):
-    """How a written word sounds, so "25" and "hai mươi lăm" compare equal."""
-    t = bare(t)
-    m = re.fullmatch(r"(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?(%?)(\D*)", t)
-    if not m or len(m[1]) > 15:
-        return [SAME.get(x, x) for x in re.split(r"[-/]", t) if x]
-    n, out = int(m[1].replace(".", "")), []
-    for size, name in ((10**9, "tỷ"), (10**6, "triệu"), (1000, "nghìn")):
-        if n >= size:
-            out += below_thousand(n // size % 1000, bool(out)) + [name]
-            n %= size
-    out += below_thousand(n, bool(out)) if n else ([] if out else ["không"])
-    if m[2]:
-        out += ["phẩy"] + (spoken(m[2]) if m[2][0] != "0" else [ONES[int(c)] for c in m[2]])
-    return out + (["phần", "trăm"] if m[3] else []) + ([SAME.get(m[4], m[4])] if m[4] else [])
-
-
-def cross(rows, other):
-    """Check one transcript against a second engine's transcript of the same audio.
-
-    The words of `rows` never change. They gain the second engine's punctuation
-    and names in capitals. Where the engines heard different words, confidence
-    drops to 0 and a fifth value holds what the second engine heard.
-    """
-    if not rows or not other:
-        return rows
-    A = [(x, i) for i, w in enumerate(rows) for x in spoken(w[2])]
-    B = [(x, j) for j, w in enumerate(other) for x in spoken(w[2])]
-    if not A or not B:
-        return rows
-    out = [list(w[:4]) for w in rows]
-    clash, extra, match = [], {}, {}
-    codes = SequenceMatcher(None, [a for a, _ in A], [b for b, _ in B], False).get_opcodes()
-    last_of = {j: k for k, (_, j) in enumerate(B)}
-    ends = {}  # end of each word of B -> the word of A heard at that moment
-    for tag, a, b, c, d in codes:
-        for k in range(c, d):
-            i = a + k - c if tag == "equal" else min(max(b, a + 1) - 1, a + k - c)
-            if tag == "insert" or (tag == "replace" and k == d - 1):
-                i = b - 1
-            ends[k] = A[i][1] if i >= 0 else None
-        if tag == "equal":
-            for k in range(b - a):
-                match.setdefault(A[a + k][1], B[c + k][1])
-        elif tag == "insert":
-            heard = [other[j][2] for j in sorted({j for _, j in B[c:d]})]
-            words = {x for x, _ in B[c:d]}
-            # The second engine alone adds words too often to mark every one.
-            if a and words & (NEGATION | {*ONES} - {"một", "không", "năm"}):
-                extra[A[a - 1][1]] = heard
-        else:
-            clash.append((A[a][1], A[b - 1][1], [B[k][1] for k in range(c, d)]))
-    for i, j in match.items():
-        t = other[j][2].strip("\"'()“”")
-        starts = j == 0 or tail(other[j - 1][2])[-1:] in tuple(END)
-        if t[:1].isupper() and not starts and bare(t) == bare(out[i][2]):
-            out[i][2] = capital(out[i][2])
-    for i, heard in extra.items():
-        out[i] = out[i][:3] + [0.0, " ".join([out[i][2]] + [bare(x) for x in heard])]
-    for i, k, js in clash:
-        heard = " ".join(other[j][2].strip(".,?!…:;") for j in sorted(set(js)))
-        for n in range(i, k + 1):
-            out[n] = out[n][:3] + [0.0, heard if n == i else ""]
-    for j, w in enumerate(other):
-        mark, i = tail(w[2])[-1:], ends.get(last_of.get(j))
-        if mark and i is not None and not tail(out[i][2]):
-            if bare(out[i][2]) not in OPEN_ENDED:
-                out[i][2] += mark
-    return out
-
-
-def alone(rows, long=0.6):
-    """V6 without a second engine: full stops from silence, stricter warnings."""
-    out = [[*w[:3], w[3] if w[3] >= ALONE else 0.0] for w in rows]
+def punctuate(rows, long=0.6):
+    """Insert full stops at pauses without changing the model's scores."""
+    out = [list(w) for w in rows]
     for w, after in zip(out, out[1:]):
         if after[0] - w[1] >= long and not tail(w[2]) and bare(w[2]) not in OPEN_ENDED:
             w[2] += "."
@@ -315,44 +223,24 @@ def overlaps(turns):
     return out
 
 
-def blocks(words, turns, longest=90, unpunctuated=False):
+def blocks(words, turns, longest=90):
     """Group words into paragraphs by speaker."""
-    phrases = []
-    for w in words:
-        gap = w[0] - phrases[-1][-1][1] if phrases else 0
-        # One or two words before a short pause open the next sentence.
-        new = not phrases or gap > (1.5 if len(phrases[-1]) < 3 else 0.5)
-        if unpunctuated and not new:
-            prev = phrases[-1][-1]
-            new = (len(phrases[-1]) >= 36 or
-                   speaker_at(turns, (prev[0] + prev[1]) / 2) != speaker_at(turns, (w[0] + w[1]) / 2))
-        if new or tail(phrases[-1][-1][2]):
-            phrases.append([])
-        phrases[-1].append(w)
     mixed = overlaps(turns)
     rows = []
-    for ph in phrases:
-        votes = {}
-        for a, b, *_ in ph:
-            s = speaker_at(turns, (a + b) / 2)
-            votes[s] = votes.get(s, 0) + max(b - a, 0.05)
-        who = max(votes, key=votes.get)
-        ph = [
-            [a, b, t, 0.0 if any(a < v and b > u for u, v in mixed) else p, *alt]
-            for a, b, t, p, *alt in ph
-        ]
+    for a, b, t, p in words:
+        who = speaker_at(turns, (a + b) / 2)
+        if any(a < end and b > start for start, end in mixed):
+            p = 0.0
         last = rows[-1] if rows else None
-        full = last and (
-            len(last["raw"]) >= longest and last["raw"][-1][2][-1:] in tuple(END)
-        )
-        if last and last["speaker"] == who and not full:
-            last["raw"] += ph
-        else:
-            rows.append(dict(speaker=who, raw=ph))
+        full = last and len(last["raw"]) >= longest and tail(last["raw"][-1][2])[-1:] in tuple(END)
+        if not last or last["speaker"] != who or full:
+            rows.append(dict(speaker=who, raw=[]))
+        rows[-1]["raw"].append([a, b, t, p])
+
     out = []
     for r in rows:
         tokens = tidy(r["raw"])
-        if not tokens and unpunctuated:
+        if not tokens:
             tokens = [dict(t=t, s=a, e=b, low=True, key=is_key(t)) for a, b, t, *_ in r["raw"]]
         if tokens:
             r.update(id=len(out), start=r["raw"][0][0], end=r["raw"][-1][1])

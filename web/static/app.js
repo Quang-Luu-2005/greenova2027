@@ -35,7 +35,6 @@ async function api(path, method = "GET", body, endpoint = "/api/meetings") {
   } catch {
     throw Object.assign(new Error("Không kết nối được máy chủ. Kiểm tra cửa sổ chương trình còn mở không."), { offline: true });
   }
-  if (r.status === 404 && endpoint === "/api/models") return ["v4"];
   if (!r.ok) {
     const e = await r.json().catch(() => ({}));
     throw new Error(typeof e.detail === "string" ? e.detail : "Có lỗi xảy ra.");
@@ -53,14 +52,12 @@ const clock = (s) => {
 };
 const STATUS = { receiving: "Chưa xử lý", queued: "Đang chờ", working: "Đang xử lý", failed: "Bị lỗi" };
 
-const MODEL = { "v6+v4": "V6, đối chiếu bằng V4", v6: "Chỉ V6, nhanh hơn", v4: "Chỉ V4, bản cũ", base: "Whisper base" };
-
 async function sidebar() {
   const rows = await api("").catch(() => []);
   const here = location.hash.slice(1);
   list.replaceChildren(...rows.map((m) => h("li", {},
     h("a", { href: "#" + m.id, "aria-current": m.id === here ? "page" : null }, m.title, h("br"),
-      h("small", {}, new Date(m.date).toLocaleDateString("vi-VN") + " · " + (STATUS[m.status] || clock(m.duration)) + " · " + (m.model || "v4").toUpperCase())))));
+      h("small", {}, new Date(m.date).toLocaleDateString("vi-VN") + " · " + (STATUS[m.status] || clock(m.duration)))))));
 }
 
 /* ---------- New meeting ---------- */
@@ -73,30 +70,20 @@ async function upload(id, blob, from, done) {
   }
 }
 
-function home(models) {
-  if (!models.length) {
-    main.replaceChildren(h("p", { className: "new" }, "Chưa cài mô hình nhận dạng. Hãy xem hướng dẫn chạy demo."));
+function home({ error }) {
+  if (error) {
+    main.replaceChildren(h("div", { className: "new" }, h("h1", {}, "Chưa thể chép lời"),
+      h("p", { className: "notice" }, error),
+      h("p", {}, "Bạn vẫn có thể mở các cuộc họp đã xử lý trong danh sách.")));
     return;
   }
-  const model = h("select", {}, models.map(value => h("option", { value }, MODEL[value])));
-  const hint = h("p", { className: "model-hint", role: "status" });
-  const explain = () => {
-    hint.textContent = {
-      "v6+v4": "V6 chép lời, V4 nghe lại lần hai để đặt dấu câu và tô vàng chỗ hai bản khác nhau.",
-      v6: "Nhanh nhất. Dấu câu đặt theo khoảng nghỉ nên cần sửa nhiều hơn.",
-      v4: "Mô hình cũ, dùng khi cần so sánh.",
-      base: "Whisper base cần mạng để tải khoảng 139 MiB khi dùng lần đầu.",
-    }[model.value];
-  };
-  model.onchange = explain;
-  explain();
   const title = h("input", { placeholder: "Ví dụ: Họp giao ban phân xưởng", maxLength: 200 });
   const people = h("select", {}, h("option", { value: 0 }, "Không rõ"),
     [...Array(12)].map((_, i) => h("option", { value: i + 1 }, `${i + 1} người`)));
   const file = h("input", { type: "file", accept: "audio/*,video/*,.m4a,.amr,.wma,.opus", hidden: true, onchange: () => file.files[0] && send(file.files[0]) });
 
   const send = attempt(async (f) => {
-    const m = await api("", "POST", { title: title.value || f.name.replace(/\.[^.]+$/, ""), speakers: people.value, model: model.value, source: f.name });
+    const m = await api("", "POST", { title: title.value || f.name.replace(/\.[^.]+$/, ""), speakers: people.value, source: f.name });
     const bar = h("i"), note = h("p", {}, "Đang chép tệp vào chương trình…");
     main.replaceChildren(h("div", { className: "new" }, h("h1", {}, m.title), note, h("div", { className: "bar" }, bar)));
     await upload(m.id, f, 0, (p) => { bar.style.width = p * 100 + "%"; });
@@ -117,16 +104,15 @@ function home(models) {
   main.replaceChildren(h("div", { className: "new" },
     h("div", {}, h("h1", {}, "Cuộc họp mới"),
       h("p", { className: "lead" }, "Chép lời trên máy, nghe lại từng đoạn và kiểm tra người nói trước khi xuất biên bản Word.")),
-    h("div", { className: "fields" }, h("label", {}, "Tên cuộc họp", title), h("label", {}, "Số người nói", people),
-      h("label", {}, "Mô hình nhận dạng", model), hint),
+    h("div", { className: "fields" }, h("label", {}, "Tên cuộc họp", title), h("label", {}, "Số người nói", people)),
     h("div", { className: "sources" },
       h("section", { className: "source" }, h("h2", {}, "Từ micro"),
         h("p", {}, "Chỉ ghi khi mọi người đồng ý. Âm thanh được lưu trên máy trong lúc ghi."),
-        h("button", { className: "btn primary", onclick: () => record(title.value, people.value, model.value) }, "Bắt đầu ghi âm")),
+        h("button", { className: "btn primary", onclick: () => record(title.value, people.value) }, "Bắt đầu ghi âm")),
       drop)));
 }
 
-const record = attempt(async (title, speakers, model) => {
+const record = attempt(async (title, speakers) => {
   if (recording) return;
   recording = true;
   let stream, m;
@@ -134,7 +120,7 @@ const record = attempt(async (title, speakers, model) => {
     if (!navigator.mediaDevices?.getUserMedia) throw new Error("Trình duyệt chỉ cho dùng micro khi mở bằng địa chỉ localhost.");
     stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true } })
       .catch((e) => { throw new Error(e.name === "NotFoundError" ? "Không tìm thấy micro nào." : "Chưa được phép dùng micro. Bấm biểu tượng bên trái thanh địa chỉ để cho phép."); });
-    m = await api("", "POST", { title, speakers, model, source: "Micro" });
+    m = await api("", "POST", { title, speakers, source: "Micro" });
   } catch (e) {
     recording = false;
     stream?.getTracks().forEach((t) => t.stop());
@@ -210,7 +196,7 @@ const record = attempt(async (title, speakers, model) => {
 
 /* ---------- Progress ---------- */
 
-const STAGE = { load: "Đang mở mô hình", audio: "Đang đọc âm thanh", text: "Đang chép lời", check: "Đang nghe lại lần hai để đối chiếu", speakers: "Đang chia theo người nói" };
+const STAGE = { load: "Đang mở mô hình", audio: "Đang đọc âm thanh", text: "Đang chép lời", speakers: "Đang chia theo người nói" };
 
 function waiting(m) {
   const remove = h("button", { className: "btn danger", onclick: () => removeMeeting(m) }, "Xóa cuộc họp");
@@ -225,7 +211,7 @@ function waiting(m) {
   const note = h("p", { role: "status" }), bar = h("i"), text = h("div", { className: "partial", hidden: true });
   main.replaceChildren(h("div", { className: "new" }, h("h1", {}, m.title), note, h("div", { className: "bar" }, bar), text, h("div", { className: "row" }, remove)));
   const show = () => {
-    const line = m.status === "queued" ? "Đang chờ cuộc họp trước xử lý xong" : (STAGE[m.stage] || "Đang xử lý") + " · " + MODEL[m.model || "v4"];
+    const line = m.status === "queued" ? "Đang chờ cuộc họp trước xử lý xong" : (STAGE[m.stage] || "Đang xử lý");
     if (note.textContent !== line) note.textContent = line;
     bar.style.width = Math.round((m.progress || 0) * 100) + "%";
     if (m.partial && text.textContent !== m.partial) {
@@ -313,25 +299,6 @@ function editor(m) {
     const p = all.find((q) => { const i = m.blocks.indexOf(q.b); return i > at[0] || (i === at[0] && q.from > at[1]); }) || all[0];
     pick(p.b, p.from, p.to);
   }
-  // What the second engine heard at this place, or null when it agreed.
-  function second({ b, from, to }) {
-    const part = b.tokens.slice(from, to + 1);
-    if (!part.some((z) => "alt" in z)) return null;
-    let t = part.map((z) => ("alt" in z ? z.alt : z.t)).filter(Boolean).join(" ");
-    if (t && /^\p{Lu}/u.test(part[0].t)) t = t[0].toUpperCase() + t.slice(1);
-    return t && t.replace(/[.,?!…:;]+$/, "") + part.at(-1).t.match(/[.,?!…:;]*$/)[0];
-  }
-  const swap = attempt(async () => {
-    const heard = picked && second(picked);
-    if (heard == null) return;
-    const { b, from, to } = picked, t = b.tokens.map((z) => z.t);
-    t.splice(from, to - from + 1, ...(heard ? [heard] : []));
-    await change(b, { text: t.join(" ") });
-    picked = null;
-    // Go on from here, not from the top of the page.
-    const p = places().find((q) => m.blocks.indexOf(q.b) > m.blocks.indexOf(b) || (q.b === b && q.from >= from)) || places()[0];
-    if (p) pick(p.b, p.from, p.to); else side();
-  });
   const sure = attempt(async () => {
     if (!picked) return;
     const { b, from, to } = picked, ids = [];
@@ -416,16 +383,14 @@ function editor(m) {
   /* Right column */
   const review = h("section", { className: "card" });
   function side() {
-    const n = places().length, heard = picked && second(picked);
+    const n = places().length;
     review.replaceChildren(h("h2", {}, "Cần nghe lại"),
       ...(n ? [
         h("div", { className: "row" }, h("span", { className: "count" }, n), h("span", {}, "chỗ máy nghe chưa chắc")),
         h("button", { className: "btn primary", onclick: next }, picked ? "Chỗ tiếp theo (N)" : "Nghe từng chỗ (N)"),
         picked && h("div", { className: "pair" }, h("button", { className: "btn", onclick: sure }, "Đúng rồi (Y)"), h("button", { className: "btn", onclick: () => edit(picked.b) }, "Sửa (E)")),
-        heard != null && h("div", { className: "second" }, h("p", {}, heard ? "Lần nghe thứ hai:" : "Lần nghe thứ hai không có chữ này."),
-          heard && h("strong", {}, heard), h("button", { className: "btn", onclick: swap }, heard ? "Dùng bản này (U)" : "Bỏ chữ này (U)")),
-        h("p", {}, "Màu vàng không bắt hết lỗi. Nên nghe lại cả các số liệu gạch chân."),
-      ].filter(Boolean) : [h("p", {}, "Không còn chỗ tô vàng. Nên nghe lại các số liệu gạch chân trước khi ký.")]));
+        h("p", {}, "Màu vàng không bắt hết lỗi. Hãy kiểm tra cả số liệu, mã thiết bị và từ phủ định."),
+      ].filter(Boolean) : [h("p", {}, "Không còn chỗ tô vàng. Hãy kiểm tra số liệu, mã thiết bị và từ phủ định trước khi ký.")]));
   }
   const field = (key, label, type = "text") => {
     const box = h("input", { type, value: m[key] || "", onchange: attempt(async () => { m[key] = (await patch({ [key]: box.value }))[key]; box.value = m[key]; if (key === "title") sidebar(); }) });
@@ -495,7 +460,6 @@ function editor(m) {
     if (k === " " && !e.target.matches("button,input")) toggle();
     else if (k === "n") next();
     else if (k === "y") sure();
-    else if (k === "u") swap();
     else if (k === "e" && picked) edit(picked.b);
     else if (k === "arrowleft" && !e.target.matches("input")) jump(-5);
     else if (k === "arrowright" && !e.target.matches("input")) jump(5);
@@ -514,7 +478,7 @@ function editor(m) {
         h("a", { className: "btn primary", href: `/api/meetings/${m.id}/docx`, onclick: (e) => { if (editing) { e.preventDefault(); toast("Lưu đoạn đang sửa trước khi tải."); } } }, "Tải biên bản Word")),
       h("article", { className: "paper" }, m.notice && h("p", { className: "notice" }, m.notice), m.blocks.map(draw)),
       h("aside", {}, review, people,
-        h("section", { className: "card" }, h("h2", {}, "Thông tin biên bản"), h("p", {}, MODEL[m.model || "v4"]), field("date", "Thời gian", "datetime-local"), field("place", "Địa điểm"), field("chair", "Chủ trì"), field("secretary", "Thư ký"), field("attendees", "Thành phần")))),
+        h("section", { className: "card" }, h("h2", {}, "Thông tin biên bản"), field("date", "Thời gian", "datetime-local"), field("place", "Địa điểm"), field("chair", "Chủ trì"), field("secretary", "Thư ký"), field("attendees", "Thành phần")))),
     h("div", { className: "player" }, playBtn, h("button", { onclick: () => jump(-5), "aria-label": "Lùi 5 giây" }, "−5s"), h("button", { onclick: () => jump(5), "aria-label": "Tới 5 giây" }, "+5s"),
       h("div", { className: "track" }, track, seek), pos, speed));
   side(); persons(); lanes(); follow();
@@ -529,8 +493,8 @@ async function route() {
   sidebar();
   try {
     if (!id) {
-      const models = await api("", "GET", undefined, "/api/models");
-      if (!location.hash.slice(1)) home(models);
+      const status = await api("", "GET", undefined, "/api/status");
+      if (!location.hash.slice(1)) home(status);
       return;
     }
     const m = await api("/" + id);

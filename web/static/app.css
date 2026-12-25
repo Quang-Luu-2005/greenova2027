@@ -41,9 +41,8 @@ label input, label select { font-size: 1rem; color: var(--ink); }
 /* New meeting */
 .new { max-width: 860px; margin: 0 auto; padding: 56px 32px; display: grid; gap: 28px; }
 .new .lead { color: var(--soft); max-width: 60ch; margin-top: 8px; }
-.fields { display: grid; grid-template-columns: minmax(0, 1fr) 142px 210px; gap: 12px 16px; }
+.fields { display: grid; grid-template-columns: minmax(0, 1fr) 160px; gap: 12px 16px; }
 .fields label { min-width: 0; }
-.model-hint { grid-column: 1 / -1; color: var(--soft); font-size: .9rem; }
 .sources { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .source { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 28px 24px; display: grid; gap: 12px; justify-items: start; align-content: start; }
 .source p { color: var(--soft); }
@@ -99,8 +98,6 @@ aside { display: grid; gap: 16px; align-content: start; position: sticky; top: 2
 .card p { color: var(--soft); font-size: .93rem; }
 .card .btn { width: 100%; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.second { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
-.second strong { font-size: 1.09rem; overflow-wrap: anywhere; }
 .person { display: grid; grid-template-columns: 10px 1fr; align-items: center; gap: 10px; }
 .person i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
 

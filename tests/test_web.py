@@ -58,36 +58,22 @@ def test_edit_keeps_time_and_flags():
     assert R.edit(t, "", 0, 2) == []
 
 
-def test_second_engine():
-    first = say("áp suất hai mươi lăm bar anh nam không mở van rồi báo tổ")
-    second = say("Áp suất 25 bar. Anh Nam đóng van, rồi báo tổ.")
-    out = R.cross(first, second)
-    # The first engine's words stay. Punctuation and capitals come from the second.
-    assert [R.bare(w[2]) for w in out] == [w[2] for w in first]
-    assert " ".join(w[2] for w in out) == (
-        "áp suất hai mươi lăm bar. anh Nam không mở van, rồi báo tổ."
-    )
-    # Digits and spoken numbers agree. A lost "không" does not go unnoticed.
-    assert [w[2] for w in out if w[3] == 0] == ["không", "mở"]
-    assert [w[4] for w in out if len(w) > 4] == ["đóng", ""]
-    z = R.tidy(out)
-    assert [t["t"] for t in z if t["low"]] == ["không", "mở"]
-    assert [t["alt"] for t in z if "alt" in t] == ["đóng", ""]
-    # The other way round: only the second engine heard the negation.
-    out = R.cross(say("ta mở van"), say("Ta không mở van."))
-    assert out[0][3:] == [0.0, "ta không"]
-    assert R.cross(first, []) == first and R.cross([], second) == []
-    # Fifteen and ten years are different claims.
-    assert R.cross(say("mười năm rồi"), say("15 rồi"))[1][3] == 0
+def test_short_replies_and_corrections():
+    assert show("ừ") == "Ừ."
+    assert show("ngày 15 à không ngày 16") == "Ngày 15 à không ngày 16."
+    b = R.blocks(say("xong chưa ừ"), [[0, 0.59, 0], [0.6, 1, 1]])
+    assert [x["speaker"] for x in b] == [0, 1]
+    assert b[1]["tokens"][0]["t"] == "Ừ."
 
 
-def test_first_engine_alone():
+def test_pauses_and_confidence():
     rows = say("máy đã chạy tổ một báo cáo", 0.8)
     for w in rows[3:]:
         w[0], w[1] = w[0] + 1, w[1] + 1
-    out = R.alone(rows)
-    assert out[2][2] == "chạy." and all(w[3] == 0 for w in out)
-    b = R.blocks(out, [[0, 9, 0]], unpunctuated=True)
+    out = R.punctuate(rows)
+    assert out[2][2] == "chạy." and all(w[3] == 0.8 for w in out)
+    b = R.blocks(out, [[0, 9, 0]])
+    assert all(z["low"] for z in b[0]["tokens"])
     assert len(b) == 1 and " ".join(z["t"] for z in b[0]["tokens"]) == (
         "Máy đã chạy. Tổ một báo cáo."
     )
@@ -99,10 +85,10 @@ def test_blocks_by_speaker():
     assert [x["speaker"] for x in b] == [0, 1]
     assert b[1]["tokens"][0]["t"] == "Vâng"
     assert R.blocks(w, [])[0]["speaker"] == 0
-    # The first word of a new speaker often comes early, before a short pause.
+    # Preserve the start of a turn even without punctuation.
     b = R.blocks(
-        [[0, 1, "Xong.", 1], [1.1, 1.3, "Khi", 1], [2.1, 2.5, "có", 1], [2.5, 3, "điện", 1]],
-        [[0, 1.6, 0], [1.7, 3, 1]],
+        [[0, 1, "Xong", 1], [1.1, 1.3, "Khi", 1], [2.1, 2.5, "có", 1], [2.5, 3, "điện", 1]],
+        [[0, 1, 0], [1.1, 3, 1]],
     )
     assert [z["t"] for z in b[1]["tokens"]] == ["Khi", "có", "điện."]
     # Two people at once: every word there needs a second listen.
@@ -110,12 +96,11 @@ def test_blocks_by_speaker():
     assert all(z["low"] for x in b for z in x["tokens"])
 
 
-def test_loop_and_windows():
+def test_windows_and_silence():
     import numpy as np
-    from engine import looping, windows
+    from engine import words, windows
 
-    assert looping(say("tám trăm hai " + "mươi " * 8))
-    assert not looping(say("rất rất là lớn rồi lại nhỏ"))
+    assert words(None, np.zeros(16000)) == []
     x = np.random.default_rng(0).normal(0, 0.1, 16000 * 70).astype("float32")
     x[16000 * 20 : 16000 * 21] = 0
     cut = windows(x)
@@ -144,32 +129,132 @@ def test_word_file():
     assert marked == ["Rồi"]
 
 
-def test_second_pass_failure_keeps_the_text(monkeypatch):
+def test_single_pass_and_timestamps(monkeypatch):
     import numpy as np
+    import engine
     import server
 
-    class Engine:
-        SR = 16000
+    class Core:
         calls = 0
-        windows = staticmethod(lambda x: [(i * 16000, (i + 1) * 16000) for i in range(6)])
-        words = staticmethod(lambda model, x: [[0.1, 0.3, "máy", 1.0], [0.3, 0.4, "chạy", 0.8]])
 
-        @classmethod
-        def hear(cls, model, parts):
-            cls.calls += 1
-            if cls.calls > 1:
-                raise RuntimeError("CUDA out of memory")
-            return [say("Máy chạy.")] * len(parts)
+        def words(self, x):
+            self.calls += 1
+            return [[0.1, 0.3, "máy", 1.0], [0.3, 0.4, "chạy", 0.8]]
 
-    m = dict(id="a", model="v6+v4", notice="")
-    monkeypatch.setitem(server.meetings, "a", m)
-    out = server.transcribe(m, np.zeros(96000), Engine, lambda name: name, {"turns": 1.0})
-    assert len(out) == 12 and "V4" in m["notice"]
-    assert out[1][2] == "chạy." and out[1][3] == 0.8  # checked by both engines
-    assert out[8][2:] == ["máy", 1.0] and out[9][2:] == ["chạy.", 0.0]  # V6 alone
-    assert [w[0] for w in out] == sorted(w[0] for w in out)
+    monkeypatch.setattr(engine, "windows", lambda x: [(i * 16000, (i + 1) * 16000) for i in range(6)])
+    m = dict(id="a")
+    monkeypatch.setattr(server, "meetings", {"a": m})
+    model, x = Core(), np.ones(96000)
+    out = server.transcribe(m, x, engine, model, {"turns": 1.0})
+    assert model.calls == 6 and len(out) == 12
+    assert out[1] == [0.3, 0.4, "chạy.", 0.8]
+    assert out[-1] == [5.3, 5.4, "chạy", 0.8]
+    assert m["progress"] == 0.9
     server.meetings.pop("a")
-    assert server.transcribe(m, np.zeros(96000), Engine, lambda name: name, {"turns": 1.0}) == []
+    assert server.transcribe(m, x, engine, model, {"turns": 1.0}) == []
+    assert model.calls == 6
+
+
+def test_worker_reuses_one_core(monkeypatch):
+    import engine
+    import server
+
+    jobs = iter(["a", "b"])
+    loads, processed = [], []
+
+    class Jobs:
+        def empty(self):
+            return False
+
+        def get(self):
+            return next(jobs)
+
+    monkeypatch.setattr(server, "jobs", Jobs())
+    monkeypatch.setattr(server, "meetings", {mid: {"id": mid} for mid in ("a", "b")})
+    monkeypatch.setattr(engine, "load", lambda: loads.append(object()) or loads[-1])
+    monkeypatch.setattr(server.recognizers, "release", lambda: None)
+    monkeypatch.setattr(server, "process", lambda m, e, core: processed.append((m["id"], core)))
+    try:
+        server.worker()
+    except StopIteration:
+        pass
+    assert len(loads) == 1
+    assert processed == [("a", loads[0]), ("b", loads[0])]
+
+
+def test_api_core_is_not_selectable(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    import server
+
+    monkeypatch.setattr(server, "DATA", tmp_path)
+    monkeypatch.setattr(server, "meetings", {})
+    monkeypatch.setattr(server.recognizers, "MODEL_DIR", tmp_path)
+    with TestClient(server.app, base_url="http://localhost") as client:
+        assert client.get("/api/status").json()["error"]
+        assert client.post("/api/meetings", json={}).status_code == 503
+        monkeypatch.setattr(server.recognizers, "setup_error", lambda: "")
+        assert client.get("/api/status").json() == {"error": ""}
+        assert client.get("/api/models").status_code == 404
+        for name in ("v4", "v6+v4", "base"):
+            assert client.post("/api/meetings", json={"model": name}).status_code == 400
+        response = client.post("/api/meetings", json={"speakers": 3})
+        assert response.status_code == 200 and response.json()["speakers"] == 3
+        assert len(server.meetings) == 1
+
+
+def test_restore_preserves_finished_meetings_and_upgrades_jobs(tmp_path, monkeypatch):
+    import queue
+    import server
+
+    monkeypatch.setattr(server, "DATA", tmp_path)
+    monkeypatch.setattr(server, "meetings", {})
+    monkeypatch.setattr(server, "jobs", queue.Queue())
+    monkeypatch.setattr(server.recognizers, "VERSION", "next")
+    ready = dict(id="a", status="ready", title="Họp", date="2026-12-22", duration=1,
+                 model="v6+v4", blocks=R.blocks(say("đã sửa"), []), names={"0": "A"})
+    ready["blocks"][0]["tokens"][0]["alt"] = "cũ"
+    for m in (ready, dict(id="b", status="working", model="v4", partial="cũ")):
+        server.folder(m["id"]).mkdir()
+        server.save(m)
+    server.restore()
+    assert server.get("a") == ready
+    assert server.docx("a").body.startswith(b"PK")
+    assert server.jobs.get_nowait() == "b" and server.jobs.empty()
+    assert server.get("b")["model"] == "next"
+    assert server.get("b")["partial"] == ""
+
+
+def test_speaker_analysis_is_independent(tmp_path, monkeypatch):
+    import numpy as np
+    import soundfile as sf
+    import engine
+    import server
+
+    class Core:
+        def words(self, x):
+            return say("xong chưa ừ")
+
+    def speakers(m, wav, state):
+        if m["id"] == "ok":
+            state["result"] = [[0, 0.59, 0], [0.6, 1, 1]]
+        else:
+            state["error"] = "missing speaker models"
+
+    monkeypatch.setattr(server, "DATA", tmp_path)
+    monkeypatch.setattr(server, "meetings", {})
+    monkeypatch.setattr(server, "speaker_turns", speakers)
+    monkeypatch.setattr(engine, "decode", lambda src, dst: sf.write(dst, np.ones(16000), 16000))
+    model = Core()
+    for mid in ("ok", "failed"):
+        server.folder(mid).mkdir()
+        m = server.meetings[mid] = dict(id=mid)
+        server.process(m, engine, model)
+        assert m["status"] == "ready"
+        assert [z["t"].lower().strip(".") for b in m["blocks"] for z in b["tokens"]] == [
+            "xong", "chưa", "ừ"
+        ]
+    assert len(server.meetings["ok"]["names"]) == 2
+    assert "Không tách được" in server.meetings["failed"]["notice"]
 
 
 def test_long_speaker_list_does_not_hang(tmp_path, monkeypatch):

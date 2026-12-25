@@ -39,8 +39,6 @@ TEXT = {"title", "place", "chair", "secretary", "attendees"}
 lock = threading.RLock()
 meetings = {}
 jobs = queue.Queue()
-LEGACY = "v4"
-CHECK = 4  # pieces V4 checks at once, 1.7 GB of GPU memory at the peak
 
 
 def folder(mid):
@@ -103,52 +101,23 @@ def speaker_turns(m, wav, state):
         state["error"] = "".join(log[-8:])
 
 
-def transcribe(m, x, engine, use, state):
-    """Words of the whole recording. Yields nothing new once the meeting is deleted."""
-    first, *second = m["model"].split("+")
+def transcribe(m, x, engine, model, state):
+    """Recognize once per window and shift timestamps to the whole recording."""
     pieces = engine.windows(x)
-    share = 0.2 if second else 1.0  # V6 needs a small part of the total time
     heard = []
-
-    def show(done):
-        # Text appears as it is recognized, then improves during the second pass.
-        m["partial"] = " ".join(w[2] for h in heard for w in h)
-        m["progress"] = 0.9 * min(done, 0.4 + 0.6 * state["turns"])
-
-    def placed(rows, n):
-        at = pieces[n][0] / engine.SR
-        return [[a + at, b + at, *rest] for a, b, *rest in rows]
-
-    model = use(first)
     m["stage"] = "text"
-    for n, (a, b) in enumerate(pieces):
+    for n, (a, b) in enumerate(pieces, 1):
         if m["id"] not in meetings:
             return []
-        heard.append(placed(engine.words(model, x[a:b]), n))
-        show(share * (n + 1) / len(pieces))
-    done = 0
-    if second and any(heard):
-        m["stage"] = "check"
-        try:
-            model = use(second[0])
-            while done < len(pieces):
-                if m["id"] not in meetings:
-                    return []
-                part = pieces[done : done + CHECK]
-                for other in engine.hear(model, [x[a:b] for a, b in part]):
-                    heard[done] = rewrite.cross(heard[done], other)
-                    done += 1
-                show(share + (1 - share) * done / len(pieces))
-        except (RuntimeError, ValueError):  # most likely too little GPU memory
-            traceback.print_exc()
-            m["notice"] = "Chưa đối chiếu được hết bằng V4. Phần còn lại đặt dấu câu theo khoảng nghỉ."
-    if first == "v6":
-        rest = rewrite.alone([w for h in heard[done:] for w in h])
-        return [w for h in heard[:done] for w in h] + rest
-    return [w for h in heard for w in h]
+        offset = a / engine.SR
+        rows = engine.words(model, x[a:b])
+        heard.extend([s + offset, e + offset, t, p] for s, e, t, p in rows)
+        m["partial"] = " ".join(w[2] for w in heard)
+        m["progress"] = 0.9 * min(n / len(pieces), 0.4 + 0.6 * state["turns"])
+    return rewrite.punctuate(heard)
 
 
-def process(m, engine, use):
+def process(m, engine, model):
     import soundfile as sf
 
     m["stage"], m["notice"] = "audio", ""
@@ -160,7 +129,7 @@ def process(m, engine, use):
     side = threading.Thread(target=speaker_turns, args=(m, wav, state), daemon=True)
     side.start()
     try:
-        found = transcribe(m, x, engine, use, state)
+        found = transcribe(m, x, engine, model, state)
         m["stage"] = "speakers"
         while side.is_alive():
             if m["id"] not in meetings:
@@ -178,7 +147,7 @@ def process(m, engine, use):
     if not found:
         raise ValueError("Không nghe thấy lời nói nào trong bản ghi này.")
     with lock:
-        m["blocks"] = rewrite.blocks(found, state.get("result", []), unpunctuated=m["model"] == "v6")
+        m["blocks"] = rewrite.blocks(found, state.get("result", []))
         if not m["blocks"]:
             raise ValueError("Không có lời chép để hiển thị. Hãy thử bản ghi rõ hơn.")
         m["names"] = {
@@ -189,36 +158,27 @@ def process(m, engine, use):
 
 
 def worker():
-    loaded = {}
+    model = None
+    if jobs.empty() and not recognizers.setup_error():
+        try:
+            import engine
 
-    def use(name):
-        if name not in loaded:
-            loaded[name] = engine.load(name)
-        return loaded[name]
-
-    try:  # open the default engine now, so the first meeting starts at once
-        import engine
-
-        options = models()
-        if options and jobs.empty():
-            use(options[0].split("+")[0])
-    except Exception:
-        traceback.print_exc()
+            model = engine.load()
+        except Exception:
+            traceback.print_exc()
     while True:
         mid = jobs.get()
         m = meetings.get(mid)
         if not m:
             continue
         try:
-            m.update(status="working", stage="load", progress=0.0, partial="")
             import engine
 
-            for name in set(loaded) - set(m["model"].split("+")):
-                if name != "v6":  # V6 is small enough to stay
-                    del loaded[name]
-                    engine.release()
-            process(m, engine, use)
-            engine.release()
+            m.update(status="working", stage="load", progress=0.0, partial="")
+            if model is None:
+                model = engine.load()
+            process(m, engine, model)
+            recognizers.release()
         except Exception as exc:
             traceback.print_exc()
             told = str(exc) if isinstance(exc, ValueError) else ""
@@ -230,7 +190,9 @@ def worker():
 
 
 def start(m):
-    m.update(status="queued", stage="", error="", progress=0.0)
+    # Version is provenance only. Restored jobs also use the installed core.
+    m.update(model=recognizers.VERSION, status="queued", stage="", error="",
+             progress=0.0, partial="", notice="")
     save(m)
     jobs.put(m["id"])
 
@@ -240,7 +202,6 @@ def restore():
     for path in sorted(DATA.glob("*/meeting.json")):
         try:
             m = json.loads(path.read_text(encoding="utf8"))
-            m.setdefault("model", LEGACY)
             meetings[m["id"]] = m
         except (ValueError, KeyError):
             print("Skipped unreadable", path, flush=True)
@@ -275,14 +236,14 @@ def clean(v, size=300):
     return re.sub(r"[\x00-\x1f\x7f]+", " ", str(v or "")).strip()[:size]
 
 
-@app.get("/api/models")
-def models():
-    return recognizers.available(include_base=LEGACY == "base")
+@app.get("/api/status")
+def status():
+    return {"error": recognizers.setup_error()}
 
 
 @app.get("/api/meetings")
 def index():
-    keys = ("id", "title", "date", "status", "duration", "model")
+    keys = ("id", "title", "date", "status", "duration")
     rows = sorted(meetings.values(), key=lambda m: m["date"], reverse=True)
     return [{k: m[k] for k in keys} for m in rows]
 
@@ -296,16 +257,15 @@ async def create(request: Request):
         raise HTTPException(400, "Số người nói không hợp lệ.")
     if not 0 <= speakers <= 20:
         raise HTTPException(400, "Số người nói từ 1 đến 20.")
-    options = models()
-    if not options:
-        raise HTTPException(503, "Chưa cài mô hình nhận dạng.")
-    name = body.get("model", options[0])
-    if name not in options:
-        raise HTTPException(400, "Mô hình đã chọn không có trên máy.")
+    if "model" in body:
+        raise HTTPException(400, "Ứng dụng tự dùng lõi nhận dạng hiện hành. Hãy tải lại trang.")
+    error = recognizers.setup_error()
+    if error:
+        raise HTTPException(503, error)
     now = datetime.now()
     m = dict(id=uuid.uuid4().hex, status="receiving", stage="", progress=0.0)
     m.update(title=clean(body.get("title")) or f"Cuộc họp {now:%d/%m/%Y %H:%M}")
-    m.update(model=name, date=now.isoformat(timespec="minutes"), speakers=speakers, duration=0)
+    m.update(date=now.isoformat(timespec="minutes"), speakers=speakers, duration=0)
     m.update(source=clean(body.get("source")), place="", chair="", secretary="")
     m.update(attendees="", names={}, blocks=[], error="", notice="", partial="")
     folder(m["id"]).mkdir(parents=True)
